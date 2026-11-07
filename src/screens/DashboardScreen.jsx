@@ -23,7 +23,7 @@ const KidIcon = ({ emoji, size = 24, color }) => (
   <i className={`fi ${EMOJI_FLATICON[emoji] || "fi-sr-child-head"}`} style={{ fontSize: size, color }} />
 );
 
-const BG = "linear-gradient(160deg, #f8f0ff 0%, #eef2ff 50%, #fdf4ff 100%)";
+const BG = "transparent";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -56,7 +56,7 @@ const css = `
   }
 
   .title-text {
-    color: #1e0f3c;
+    color: #2b2540;
     display: inline-block;
     text-shadow: 0 4px 18px rgba(30,15,60,0.18), 0 2px 6px rgba(0,0,0,0.10);
     animation: titleShake 0.45s ease 2;
@@ -71,7 +71,7 @@ const css = `
     padding: 22px;
     margin-bottom: 14px;
     animation: fadeUp 0.5s ease both;
-    box-shadow: 0 8px 32px rgba(139,92,246,0.1), inset 0 1px 0 rgba(255,255,255,1);
+    box-shadow: 0 8px 32px rgba(140,134,230,0.1), inset 0 1px 0 rgba(255,255,255,1);
     position: relative; z-index: 1;
   }
 
@@ -79,7 +79,7 @@ const css = `
     font-size: 13px;
     letter-spacing: 2.5px;
     text-transform: uppercase;
-    color: #6b5a9e;
+    color: #6f6786;
     font-weight: 700;
     font-family: 'DM Sans', sans-serif;
     margin-bottom: 16px;
@@ -95,13 +95,13 @@ const css = `
     cursor: pointer; transition: all 0.25s;
     border: 1px solid rgba(255,255,255,0.95);
     animation: slideIn 0.4s ease both;
-    box-shadow: 0 4px 20px rgba(139,92,246,0.08);
+    box-shadow: 0 4px 20px rgba(140,134,230,0.08);
     position: relative; z-index: 1;
   }
   .child-row:hover {
     background: rgba(255,255,255,0.9);
     transform: translateX(6px);
-    box-shadow: 0 8px 32px rgba(139,92,246,0.15);
+    box-shadow: 0 8px 32px rgba(140,134,230,0.15);
   }
 
   .alert-card {
@@ -109,17 +109,17 @@ const css = `
     margin-bottom: 12px; animation: fadeUp 0.5s ease both;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 4px 24px rgba(139,92,246,0.08);
+    box-shadow: 0 4px 24px rgba(140,134,230,0.08);
     position: relative; z-index: 1;
   }
 
   .score-ring { animation: countUp 0.8s cubic-bezier(0.34,1.56,0.64,1) both; }
 
   .age-badge {
-    background: rgba(124,58,237,0.1);
-    border: 1px solid rgba(124,58,237,0.25);
+    background: rgba(217,86,127,0.1);
+    border: 1px solid rgba(217,86,127,0.25);
     border-radius: 8px; padding: 3px 10px;
-    font-size: 13px; color: #7C3AED; font-weight: 600;
+    font-size: 13px; color: #D9567F; font-weight: 600;
   }
 `;
 
@@ -137,7 +137,7 @@ const catOf = (l) => l.category
 
 // A distinct accent color per comparison metric (for the colorful glass pills).
 const CMP_COLORS = {
-  all: "#7C3AED", money: "#EA580C", birthday: "#EC4899", time: "#6366F1",
+  all: "#D9567F", money: "#EA580C", birthday: "#E8648F", time: "#7F7AE0",
   oneOnOne: "#14B8A6", school: "#F59E0B", christmas: "#DC2626",
   clothes: "#F43F5E", education: "#3B82F6",
 };
@@ -301,7 +301,7 @@ export default function DashboardScreen() {
     <div style={{
       minHeight: "100vh", background: BG,
       fontFamily: "'DM Sans', sans-serif",
-      color: "#1e0f3c", paddingBottom: 90, position: "relative", zIndex: 1,
+      color: "#2b2540", paddingBottom: 90, position: "relative", zIndex: 1,
     }}>
       <style>{css}</style>
       {/* A Premium button lived here. It is out until a paid plan actually
@@ -310,7 +310,7 @@ export default function DashboardScreen() {
       {/* Header */}
       <div style={{ padding: "72px 24px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <div style={{ fontSize: 13, letterSpacing: 3, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
+          <div style={{ fontSize: 13, letterSpacing: 3, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
             {t.dashboard.greeting}
           </div>
           <h1 style={{
@@ -325,37 +325,36 @@ export default function DashboardScreen() {
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
         <div className="score-ring" style={{
           width: 72, height: 72, borderRadius: "50%",
-          background: `conic-gradient(${fairness > 70 ? "#7C3AED" : "#EC4899"} ${fairness * 3.6}deg, rgba(139,92,246,0.08) 0deg)`,
+          background: `conic-gradient(${fairness > 70 ? "#D9567F" : "#E8648F"} ${fairness * 3.6}deg, rgba(140,134,230,0.08) 0deg)`,
           display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: `0 0 24px ${fairness > 70 ? "rgba(124,58,237,0.25)" : "rgba(236,72,153,0.25)"}`,
+          boxShadow: `0 0 24px ${fairness > 70 ? "rgba(217,86,127,0.25)" : "rgba(232,100,143,0.25)"}`,
         }}>
           <div style={{
             width: 56, height: 56, borderRadius: "50%",
             background: "rgba(255,255,255,0.88)",
-            backdropFilter: "blur(10px)",
             display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
           }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: fairness > 70 ? "#7C3AED" : "#EC4899", lineHeight: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: fairness > 70 ? "#D9567F" : "#E8648F", lineHeight: 1 }}>
               {fairness}%
             </div>
-            <div style={{ fontSize: 8, color: "#6b5a9e", letterSpacing: 1.5, marginTop: 2 }}>{t.dashboard.fairLabel}</div>
+            <div style={{ fontSize: 8, color: "#6f6786", letterSpacing: 1.5, marginTop: 2 }}>{t.dashboard.fairLabel}</div>
           </div>
         </div>
           <button onClick={() => setShowTour(true)} style={{
-            fontSize: 13, color: "#7C3AED", background: "rgba(124,58,237,0.1)",
-            border: "1px solid rgba(124,58,237,0.25)", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+            fontSize: 13, color: "#D9567F", background: "rgba(217,86,127,0.1)",
+            border: "1px solid rgba(217,86,127,0.25)", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
             letterSpacing: 0.3, padding: "5px 11px", borderRadius: 10, fontWeight: 700,
             display: "flex", alignItems: "center", gap: 4,
-            boxShadow: "0 2px 8px rgba(124,58,237,0.12)",
+            boxShadow: "0 2px 8px rgba(217,86,127,0.12)",
           }}>🧭 {t.tour.start}</button>
           <button data-tour="settings" onClick={() => navigate("/settings")} style={{
-            fontSize: 13, color: "#6b5a9e", background: "none",
+            fontSize: 13, color: "#6f6786", background: "none",
             border: "none", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
             letterSpacing: 0.3, padding: 0, fontWeight: 600,
             display: "flex", alignItems: "center", gap: 3,
           }}>⚙ {t.nav.settings}</button>
           <button onClick={() => signOut(auth)} style={{
-            fontSize: 13, color: "#6b5a9e", background: "none",
+            fontSize: 13, color: "#6f6786", background: "none",
             border: "none", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
             letterSpacing: 0.3, padding: 0,
           }}>{lang === "ko" ? "로그아웃" : "Sign out"}</button>
@@ -397,10 +396,10 @@ export default function DashboardScreen() {
               return (
                 <div key={c.id} className="child-row" {...(i === 0 ? { "data-tour": "children" } : {})} style={{ animationDelay: `${i * 0.09}s` }}
                   onClick={() => navigate(`/child/${c.id}`)}>
-                  <div style={{ flexShrink: 0 }}><KidAvatar emoji={c.emoji} size={56} color={c.color} /></div>
+                  <div style={{ flexShrink: 0 }}><KidAvatar emoji={c.emoji} name={c.name} size={56} color={c.color} /></div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 600, fontSize: 18, letterSpacing: -0.2 }}>{c.name}</div>
-                    <div style={{ fontSize: 15, color: "#6b5a9e", marginTop: 3 }}>
+                    <div style={{ fontSize: 15, color: "#6f6786", marginTop: 3 }}>
                       {t.childRoom.ageAt(c.birthYear ? Math.max(0, new Date().getFullYear() - Number(c.birthYear)) : c.age)}
                       {c.totalSpent > 0 && ` · ${t.money(c.totalSpent)} ${t.dashboard.spent}`}
                       {(c.giftCount + c.experienceCount) > 0 && ` · ${c.giftCount + c.experienceCount} ${t.dashboard.events}`}
@@ -409,11 +408,11 @@ export default function DashboardScreen() {
                   {needsMore && (
                     <div style={{
                       marginRight: 4, padding: "6px 10px", borderRadius: 999,
-                      background: "rgba(236,72,153,0.1)", border: "1px solid rgba(236,72,153,0.25)",
-                      color: "#DB2777", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap",
+                      background: "rgba(232,100,143,0.1)", border: "1px solid rgba(232,100,143,0.25)",
+                      color: "#C94A74", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap",
                     }}>{t.dashboard.needsMore}</div>
                   )}
-                  <div style={{ color: "#6b5a9e", fontSize: 20 }}>›</div>
+                  <div style={{ color: "#6f6786", fontSize: 20 }}>›</div>
                 </div>
               );
               });
@@ -426,22 +425,21 @@ export default function DashboardScreen() {
               <div className="label">{t.dashboard.radarLabel}</div>
               <ResponsiveContainer width="100%" height={240}>
                 <RadarChart data={radarData} margin={{ top: 4, right: 14, bottom: 4, left: 14 }}>
-                  <PolarGrid stroke="rgba(139,92,246,0.1)" />
-                  <PolarAngleAxis dataKey="cat" tick={{ fill: "#6b5a9e", fontSize: 14, fontFamily: "DM Sans" }} />
+                  <PolarGrid stroke="rgba(140,134,230,0.1)" />
+                  <PolarAngleAxis dataKey="cat" tick={{ fill: "#6f6786", fontSize: 14, fontFamily: "DM Sans" }} />
                   {children.map(c => (
                     <Radar key={c.id} name={c.name} dataKey={c.name}
                       stroke={c.color} fill={c.color} fillOpacity={0.18} strokeWidth={2} />
                   ))}
                   <Tooltip contentStyle={{
-                    background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)",
                     border: "1px solid rgba(255,255,255,0.95)",
-                    borderRadius: 14, fontFamily: "DM Sans", fontSize: 13, color: "#1e0f3c",
+                    borderRadius: 14, fontFamily: "DM Sans", fontSize: 13, color: "#2b2540",
                   }} />
                 </RadarChart>
               </ResponsiveContainer>
               <div style={{ display: "flex", justifyContent: "center", gap: 18, marginTop: 8 }}>
                 {children.map(c => (
-                  <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 15, color: "#6b5a9e" }}>
+                  <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 15, color: "#6f6786" }}>
                     <div style={{
                       width: 9, height: 9, borderRadius: 3,
                       background: c.color,
@@ -467,7 +465,7 @@ export default function DashboardScreen() {
                 <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10 }}>
                   {COMPARE_METRICS.map(m => {
                     const active = compareMetric === m.key;
-                    const c = CMP_COLORS[m.key] || "#7C3AED";
+                    const c = CMP_COLORS[m.key] || "#D9567F";
                     return (
                       <button key={m.key} onClick={() => setCompareMetric(m.key)} style={{
                         flex: "0 0 auto", padding: "8px 15px", borderRadius: 13,
@@ -478,7 +476,6 @@ export default function DashboardScreen() {
                         color: c,
                         fontSize: 14, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
                         fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
-                        backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
                         boxShadow: active
                           ? `0 4px 16px ${c}40, inset 0 1px 0 rgba(255,255,255,0.6)`
                           : `0 2px 8px ${c}1f, inset 0 1px 0 rgba(255,255,255,0.5)`,
@@ -492,7 +489,7 @@ export default function DashboardScreen() {
                   <table style={{ width: "100%", borderCollapse: "collapse" }}>
                     <thead>
                       <tr>
-                        <th style={{ color: "#6b5a9e", fontSize: 14, textAlign: "left", padding: "4px 8px", fontWeight: 500 }}>
+                        <th style={{ color: "#6f6786", fontSize: 14, textAlign: "left", padding: "4px 8px", fontWeight: 500 }}>
                           {t.dashboard.ageCol}
                         </th>
                         {children.map(c => (
@@ -528,7 +525,7 @@ export default function DashboardScreen() {
                                           <div key={i} style={{
                                             background: `${c.color}14`, border: `1px solid ${c.color}28`,
                                             borderRadius: 8, padding: "4px 7px",
-                                            fontSize: 14, color: "#3a2a5e", marginBottom: 3,
+                                            fontSize: 14, color: "#3d3555", marginBottom: 3,
                                           }}>{l.desc}</div>
                                         ))}
                                         {extra > 0 && (
@@ -552,7 +549,7 @@ export default function DashboardScreen() {
                             return (
                               <td key={c.id} style={{ textAlign: "center", padding: "8px 4px" }}>
                                 {v > 0
-                                  ? <span style={{ fontSize: 15, fontWeight: isMax ? 700 : 500, color: isMax ? c.color : "#6b5a9e" }}>{showVal(v)}</span>
+                                  ? <span style={{ fontSize: 15, fontWeight: isMax ? 700 : 500, color: isMax ? c.color : "#6f6786" }}>{showVal(v)}</span>
                                   : <span style={{ color: "#1a2a3a", fontSize: 13 }}>—</span>}
                               </td>
                             );
@@ -565,7 +562,7 @@ export default function DashboardScreen() {
                         const maxT = Math.max(...totals, 0);
                         return (
                           <tr style={{ borderTop: "2px solid rgba(255,255,255,0.14)" }}>
-                            <td style={{ padding: "11px 8px", fontSize: 14, color: "#6b5a9e", fontWeight: 600 }}>
+                            <td style={{ padding: "11px 8px", fontSize: 14, color: "#6f6786", fontWeight: 600 }}>
                               {t.dashboard.cmpTotal}
                             </td>
                             {children.map((c, ci) => {
@@ -573,7 +570,7 @@ export default function DashboardScreen() {
                               const isMax = v > 0 && v === maxT;
                               return (
                                 <td key={c.id} style={{ textAlign: "center", padding: "11px 4px" }}>
-                                  <span style={{ fontSize: 14, fontWeight: 700, color: isMax ? c.color : "#6b5a9e" }}>
+                                  <span style={{ fontSize: 14, fontWeight: 700, color: isMax ? c.color : "#6f6786" }}>
                                     {v > 0 ? showVal(v) : "—"}
                                   </span>
                                 </td>
@@ -596,8 +593,8 @@ export default function DashboardScreen() {
                 <div className="label" style={{ paddingLeft: 4, marginTop: 4 }}>{t.dashboard.aiAlerts}</div>
                 {dynamicAlerts.map((a, i) => (
                   <div key={i} className="alert-card" style={{
-                    background: a.urgent ? "rgba(236,72,153,0.07)" : "rgba(255,255,255,0.72)",
-                    border: `1px solid ${a.urgent ? "rgba(236,72,153,0.2)" : "rgba(255,255,255,0.95)"}`,
+                    background: a.urgent ? "rgba(232,100,143,0.07)" : "rgba(255,255,255,0.72)",
+                    border: `1px solid ${a.urgent ? "rgba(232,100,143,0.2)" : "rgba(255,255,255,0.95)"}`,
                     animationDelay: `${0.4 + i * 0.08}s`,
                   }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -610,12 +607,12 @@ export default function DashboardScreen() {
                       </div>
                       {a.urgent && (
                         <span style={{
-                          background: "rgba(236,72,153,0.12)", color: "#EC4899",
+                          background: "rgba(232,100,143,0.12)", color: "#E8648F",
                           borderRadius: 8, padding: "2px 10px", fontSize: 14, fontWeight: 600,
                         }}>{t.dashboard.urgent}</span>
                       )}
                     </div>
-                    <p style={{ fontSize: 15, color: "#6b5b9e", lineHeight: 1.7, margin: 0 }}>{a.msg}</p>
+                    <p style={{ fontSize: 15, color: "#6f6786", lineHeight: 1.7, margin: 0 }}>{a.msg}</p>
                   </div>
                 ))}
               </>

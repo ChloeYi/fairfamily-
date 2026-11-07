@@ -5,25 +5,22 @@ import { doc, getDoc, updateDoc, collection, getDocs } from "firebase/firestore"
 import { auth, db } from "./firebase";
 import { LanguageProvider, useLanguage } from "./hooks/useLanguage";
 import { seedMarketingData } from "./seedMarketingData";
-import SplashScreen from "./screens/SplashScreen";
 import LoginScreen from "./screens/LoginScreen";
-import OnboardingScreen from "./screens/OnboardingScreen";
 import DashboardScreen from "./screens/DashboardScreen";
+import HomeScreen from "./screens/HomeScreen";
+import FirstChildScreen from "./screens/FirstChildScreen";
 import KidsScreen from "./screens/KidsScreen";
 import ChildRoomScreen from "./screens/ChildRoomScreen";
 import PhotoLogScreen from "./screens/PhotoLogScreen";
 import LogEditScreen from "./screens/LogEditScreen";
 import SettingsScreen from "./screens/SettingsScreen";
 import AIAdviceScreen from "./screens/AIAdviceScreen";
-import ChatOnboardingScreen from "./screens/ChatOnboardingScreen";
-import EmotionalOnboardingScreen from "./screens/EmotionalOnboardingScreen";
-import Welcome3Screen from "./screens/Welcome3Screen";
 import FAQBot from "./components/FAQBot";
 import FeedbackButton from "./components/FeedbackButton";
 import AdminScreen from "./screens/AdminScreen";
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Nanum+Gothic:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -78,55 +75,11 @@ const css = `
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
   }
-  @keyframes orbFloat1 {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33%       { transform: translate(30px, -20px) scale(1.05); }
-    66%       { transform: translate(-20px, 15px) scale(0.97); }
-  }
-  @keyframes orbFloat2 {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    40%       { transform: translate(-25px, 20px) scale(1.08); }
-    70%       { transform: translate(15px, -10px) scale(0.95); }
-  }
 
-  .logo-in    { animation: logoIn 0.75s cubic-bezier(0.34,1.56,0.64,1) forwards; }
-  .logo-burst { animation: logoBurst 0.45s cubic-bezier(0.55,0,1,0.45) forwards; }
-  .slide-up   { animation: slideUp 0.65s cubic-bezier(0.76,0,0.24,1) forwards; }
-  .slide-down { animation: slideDown 0.65s cubic-bezier(0.76,0,0.24,1) forwards; }
-
-  .shimmer {
-    background: linear-gradient(90deg, #7C3AED, #EC4899, #06B6D4, #8B5CF6, #7C3AED);
-    background-size: 300% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shimmer 5s linear infinite;
-  }
-
-  .orb-1 {
-    position: fixed; width: 560px; height: 560px; border-radius: 50%;
-    top: -200px; right: -160px; pointer-events: none; z-index: 0;
-    background: radial-gradient(circle, rgba(168,85,247,0.42) 0%, rgba(139,92,246,0.18) 50%, transparent 70%);
-    filter: blur(50px);
-    animation: orbFloat1 18s ease-in-out infinite;
-  }
-  .orb-2 {
-    position: fixed; width: 500px; height: 500px; border-radius: 50%;
-    bottom: -160px; left: -130px; pointer-events: none; z-index: 0;
-    background: radial-gradient(circle, rgba(236,72,153,0.32) 0%, rgba(219,39,119,0.14) 50%, transparent 70%);
-    filter: blur(60px);
-    animation: orbFloat2 22s ease-in-out infinite;
-  }
-  .orb-3 {
-    position: fixed; width: 340px; height: 340px; border-radius: 50%;
-    top: 42%; left: 52%; pointer-events: none; z-index: 0;
-    background: radial-gradient(circle, rgba(99,102,241,0.24) 0%, transparent 70%);
-    filter: blur(48px);
-    animation: orbFloat1 26s ease-in-out infinite reverse;
-  }
 `;
 
 function NavIcon({ tab, active }) {
-  const color = active ? tab.activeColor : "#6b5a9e";
+  const color = active ? tab.activeColor : "#9a93ad";
   const size = 26;
 
   if (tab.id === "dashboard") return (
@@ -173,56 +126,15 @@ function LangToggle() {
       onClick={toggle}
       style={{
         position: "fixed", top: 18, right: 18, zIndex: 200,
-        background: "rgba(255,255,255,0.72)",
-        border: "1px solid rgba(255,255,255,0.95)",
+        background: "rgba(255,250,244,0.92)",
+        border: "1px solid #efe4da",
         borderRadius: 12, padding: "7px 12px",
-        color: "#5b4899", fontSize: 13, cursor: "pointer",
+        color: "#6f6786", fontSize: 13, cursor: "pointer",
         fontFamily: "'DM Sans', sans-serif", fontWeight: 600,
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        boxShadow: "0 4px 16px rgba(139,92,246,0.15)",
         transition: "all 0.2s",
       }}
-      onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.9)"}
-      onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.72)"}
     >
       {t.lang.flag} {t.lang.code}
-    </button>
-  );
-}
-
-function ExitButton() {
-  const { lang } = useLanguage();
-  const exitApp = () => {
-    const msg = lang === "ko" ? "앱을 닫고 홈으로 나갈까요?" : "Close the app and return home?";
-    if (window.confirm(msg)) {
-      try { window.close(); } catch (e) {}
-      // Return to the marketing website, served at the site root (the app lives under /app)
-      window.location.href = "/";
-    }
-  };
-  return (
-    <button
-      onClick={exitApp}
-      aria-label="Close app"
-      title={lang === "ko" ? "닫기" : "Close"}
-      style={{
-        position: "fixed", top: 18, right: 88, zIndex: 200,
-        width: 36, height: 36, borderRadius: 12,
-        background: "rgba(255,255,255,0.72)",
-        border: "1px solid rgba(255,255,255,0.95)",
-        color: "#5b4899", fontSize: 17, cursor: "pointer",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        fontFamily: "'DM Sans', sans-serif", fontWeight: 700, lineHeight: 1,
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        boxShadow: "0 4px 16px rgba(139,92,246,0.15)",
-        transition: "all 0.2s",
-      }}
-      onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.9)"}
-      onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.72)"}
-    >
-      ✕
     </button>
   );
 }
@@ -233,20 +145,18 @@ function BottomNav() {
   const { t } = useLanguage();
 
   const tabs = [
-    { id: "dashboard", path: "/dashboard", label: t.nav.dashboard, activeColor: "#7C3AED" },
-    { id: "kids",      path: "/kids",      label: t.nav.kids,      activeColor: "#EC4899" },
-    { id: "log",       path: "/photo-log", label: t.nav.log,       activeColor: "#FF3D92" },
-    { id: "ai",        path: "/ai-advice", label: t.nav.aiTips,    activeColor: "#8B5CF6" },
+    { id: "dashboard", path: "/dashboard", label: t.nav.dashboard, activeColor: "#D9567F" },
+    { id: "kids",      path: "/kids",      label: t.nav.kids,      activeColor: "#D9567F" },
+    { id: "log",       path: "/photo-log", label: t.nav.log,       activeColor: "#D9567F" },
+    { id: "ai",        path: "/ai-advice", label: t.nav.aiTips,    activeColor: "#8C86E6" },
   ];
 
   return (
     <div style={{
       position: "fixed", bottom: 0, left: 0, right: 0,
-      background: "rgba(255,255,255,0.82)",
-      backdropFilter: "blur(28px)",
-      WebkitBackdropFilter: "blur(28px)",
-      borderTop: "1px solid rgba(255,255,255,0.95)",
-      boxShadow: "0 -4px 28px rgba(139,92,246,0.1)",
+      background: "#fffaf4",
+      borderTop: "1px solid #efe4da",
+      boxShadow: "0 -4px 20px rgba(120,90,70,0.06)",
       display: "flex", padding: "10px 0 18px",
       zIndex: 50,
     }}>
@@ -272,7 +182,7 @@ function BottomNav() {
             </div>
             <span style={{
               fontSize: 13, fontWeight: active ? 700 : 600, letterSpacing: 0.2,
-              color: active ? tab.activeColor : "#6b5a9e",
+              color: active ? tab.activeColor : "#9a93ad",
               fontFamily: "'DM Sans', sans-serif",
               transition: "color 0.25s",
             }}>{tab.label}</span>
@@ -283,8 +193,20 @@ function BottomNav() {
   );
 }
 
+function AppChrome({ user, onboardingDone }) {
+  const { pathname } = useLocation();
+  const onAuthPage = pathname === "/login";
+  const onSettings = pathname === "/settings";
+  return (
+    <>
+      {(onAuthPage || onSettings) && <LangToggle />}
+      {onSettings && <FAQBot />}
+      {onSettings && user && onboardingDone && <FeedbackButton />}
+    </>
+  );
+}
+
 export default function App() {
-  const [splashDone, setSplashDone] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [onboardingDone, setOnboardingDone] = useState(false);
@@ -301,7 +223,18 @@ export default function App() {
         
         // 1. 온보딩 상태 확인
         const snap = await getDoc(doc(db, "users", uid));
-        setOnboardingDone(snap.exists() && snap.data().onboardingComplete === true);
+        let done = snap.exists() && snap.data().onboardingComplete === true;
+        if (!done) {
+          // Existing accounts that already have a child skip the first-child step.
+          try {
+            const kids = await getDocs(collection(db, "users", uid, "children"));
+            if (!kids.empty) {
+              done = true;
+              updateDoc(doc(db, "users", uid), { onboardingComplete: true }).catch(() => {});
+            }
+          } catch (e) { /* ignore */ }
+        }
+        setOnboardingDone(done);
         setUser(firebaseUser);
 
         // 2. 안전한 노란색 컬러 마이그레이션 실행
@@ -337,16 +270,6 @@ export default function App() {
     setOnboardingDone(true);
   };
 
-  // Show splash screen first on every fresh load
-  if (!splashDone) {
-    return (
-      <LanguageProvider>
-        <style>{css}</style>
-        <SplashScreen onDone={() => setSplashDone(true)} />
-      </LanguageProvider>
-    );
-  }
-
   // Show spinner while Firebase resolves auth
   if (authLoading) {
     return (
@@ -354,13 +277,13 @@ export default function App() {
         <style>{css}</style>
         <div style={{
           position: "fixed", inset: 0,
-          background: "linear-gradient(160deg, #f8f0ff 0%, #eef2ff 50%, #fdf4ff 100%)",
+          background: "#fbf4ec",
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
           <div style={{
             width: 36, height: 36, borderRadius: "50%",
-            border: "2px solid rgba(139,92,246,0.15)",
-            borderTopColor: "#7C3AED",
+            border: "2px solid #efe4da",
+            borderTopColor: "#e8648f",
             animation: "spin 0.8s linear infinite",
           }} />
         </div>
@@ -372,46 +295,34 @@ export default function App() {
     <LanguageProvider>
       <BrowserRouter basename={process.env.PUBLIC_URL || undefined}>
         <style>{css}</style>
-        <div className="orb-1" />
-        <div className="orb-2" />
-        <div className="orb-3" />
-        <ExitButton />
-        <LangToggle />
-        <FAQBot />
-        {user && onboardingDone && <FeedbackButton />}
+        <AppChrome user={user} onboardingDone={onboardingDone} />
         <Routes>
-          <Route path="/" element={<Navigate to="/welcome" replace />} />
+          <Route path="/" element={<Navigate to={user ? (onboardingDone ? "/dashboard" : "/start") : "/login"} replace />} />
 
-          <Route path="/welcome" element={
-            user && onboardingDone ? <Navigate to="/dashboard" replace />
-            : user && !onboardingDone ? <Navigate to="/onboarding" replace />
-            : <ChatOnboardingScreen />
-          } />
-
-          <Route path="/welcome2" element={
-            user && onboardingDone ? <Navigate to="/dashboard" replace />
-            : <EmotionalOnboardingScreen />
-          } />
-
-          <Route path="/welcome3" element={
-            user && onboardingDone ? <Navigate to="/dashboard" replace />
-            : <Welcome3Screen />
-          } />
+          {/* Old intro / onboarding screens are retired: send everyone straight to the start. */}
+          <Route path="/welcome" element={<Navigate to="/" replace />} />
+          <Route path="/welcome2" element={<Navigate to="/" replace />} />
+          <Route path="/welcome3" element={<Navigate to="/" replace />} />
+          <Route path="/onboarding" element={<Navigate to="/" replace />} />
 
           <Route path="/login" element={
             user && onboardingDone ? <Navigate to="/dashboard" replace />
-            : user && !onboardingDone ? <Navigate to="/onboarding" replace />
+            : user && !onboardingDone ? <Navigate to="/start" replace />
             : <LoginScreen />
           } />
-          <Route path="/onboarding" element={
+          <Route path="/start" element={
             !user ? <Navigate to="/login" replace />
             : onboardingDone ? <Navigate to="/dashboard" replace />
-            : <OnboardingScreen onDone={handleOnboardingDone} />
+            : <FirstChildScreen onDone={handleOnboardingDone} />
           } />
 
           <Route path="/dashboard" element={
             !user ? <Navigate to="/login" replace />
-            : !onboardingDone ? <Navigate to="/onboarding" replace />
+            : !onboardingDone ? <Navigate to="/start" replace />
+            : <><HomeScreen /><BottomNav /></>
+          } />
+          <Route path="/compare" element={
+            !user ? <Navigate to="/login" replace />
             : <><DashboardScreen /><BottomNav /></>
           } />
           <Route path="/kids" element={

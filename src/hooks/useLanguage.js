@@ -31,10 +31,8 @@ export function LanguageProvider({ children }) {
 
   const t = lang === "ko" ? ko : en;
 
-  // Korean titles use Bagel Fat One; English keeps the original display font.
-  const titleFont = lang === "ko"
-    ? "'Bagel Fat One', sans-serif"
-    : "'Climate Crisis', sans-serif";
+  // Season 2: one soft handwritten title font for both languages.
+  const titleFont = "'Gaegu', 'Nanum Pen Script', cursive";
 
   return (
     <LanguageContext.Provider value={{ t, lang, toggle, titleFont }}>

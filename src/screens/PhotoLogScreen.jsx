@@ -28,7 +28,7 @@ const KidIcon = ({ emoji, size = 24, color }) => (
 );
 
 const MODEL = "claude-haiku-5-5"; // informational only — the server picks the model
-const BG = "linear-gradient(160deg, #f8f0ff 0%, #eef2ff 50%, #fdf4ff 100%)";
+const BG = "transparent";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -66,7 +66,7 @@ const css = `
   }
 
   .title-text {
-    color: #1e0f3c;
+    color: #2b2540;
     display: inline-block;
     text-shadow: 0 4px 18px rgba(30,15,60,0.18), 0 2px 6px rgba(0,0,0,0.10);
     animation: titleShake 0.45s ease 2;
@@ -74,7 +74,7 @@ const css = `
 
   .label {
     font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase;
-    color: #6b5a9e; font-weight: 700; font-family: 'DM Sans', sans-serif; margin-bottom: 12px;
+    color: #6f6786; font-weight: 700; font-family: 'DM Sans', sans-serif; margin-bottom: 12px;
   }
 
   .glass-input {
@@ -83,25 +83,25 @@ const css = `
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255,255,255,0.95);
     border-radius: 14px; padding: 14px 16px;
-    color: #1e0f3c; font-size: 16px; outline: none;
+    color: #2b2540; font-size: 16px; outline: none;
     font-family: 'DM Sans', sans-serif; margin-bottom: 12px;
     box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s;
-    box-shadow: 0 2px 10px rgba(139,92,246,0.06);
+    box-shadow: 0 2px 10px rgba(140,134,230,0.06);
   }
   .glass-input:focus {
     border-color: rgba(255,61,146,0.4);
     box-shadow: 0 0 0 3px rgba(255,61,146,0.08);
   }
-  .glass-input::placeholder { color: #6b5a9e; }
+  .glass-input::placeholder { color: #6f6786; }
 
   .type-btn {
     flex: 1; padding: 12px 4px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.9);
     background: rgba(255,255,255,0.65);
     backdrop-filter: blur(10px);
-    color: #6b5a9e; cursor: pointer; font-size: 13px;
+    color: #6f6786; cursor: pointer; font-size: 13px;
     font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-align: center;
-    box-shadow: 0 2px 10px rgba(139,92,246,0.06);
+    box-shadow: 0 2px 10px rgba(140,134,230,0.06);
   }
 
   .photo-zone {
@@ -139,7 +139,7 @@ const css = `
     border: 1px solid rgba(255,255,255,0.95);
     border-radius: 20px; padding: 14px 16px; margin-bottom: 10px;
     animation: fadeUp 0.4s ease both;
-    box-shadow: 0 4px 16px rgba(139,92,246,0.08);
+    box-shadow: 0 4px 16px rgba(140,134,230,0.08);
     position: relative; z-index: 1;
   }
 `;
@@ -459,7 +459,7 @@ export default function PhotoLogScreen() {
   return (
     <div style={{
       minHeight: "100vh", background: BG,
-      fontFamily: "'DM Sans', sans-serif", color: "#1e0f3c",
+      fontFamily: "'DM Sans', sans-serif", color: "#2b2540",
       paddingBottom: 90, position: "relative", zIndex: 1,
     }}>
       <style>{css}</style>
@@ -469,8 +469,8 @@ export default function PhotoLogScreen() {
       {showCal && (() => {
         const navBtn = {
           width: 36, height: 36, borderRadius: 11, flexShrink: 0,
-          border: "1px solid rgba(124,58,237,0.2)", background: "rgba(124,58,237,0.07)",
-          color: "#7C3AED", fontSize: 16, fontWeight: 700, cursor: "pointer",
+          border: "1px solid rgba(217,86,127,0.2)", background: "rgba(217,86,127,0.07)",
+          color: "#D9567F", fontSize: 16, fontWeight: 700, cursor: "pointer",
           display: "flex", alignItems: "center", justifyContent: "center",
         };
         const now = new Date();
@@ -480,7 +480,6 @@ export default function PhotoLogScreen() {
         return (
           <div onClick={() => setShowCal(false)} style={{
             position: "fixed", inset: 0, zIndex: 1000,
-            background: "rgba(30,15,60,0.45)", backdropFilter: "blur(4px)",
             display: "flex", alignItems: "center", justifyContent: "center", padding: 24,
           }}>
             <div onClick={e => e.stopPropagation()} style={{
@@ -493,7 +492,7 @@ export default function PhotoLogScreen() {
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 18 }}>
                 <button onClick={() => setCalY(calY - 1)} style={navBtn} aria-label="prev year">«</button>
                 <button onClick={() => shiftMonth(-1)} style={navBtn} aria-label="prev month">‹</button>
-                <div style={{ flex: 1, textAlign: "center", fontSize: 18, fontWeight: 700, color: "#1e0f3c" }}>
+                <div style={{ flex: 1, textAlign: "center", fontSize: 18, fontWeight: 700, color: "#2b2540" }}>
                   {t.photoLog.monthYear(calY, calM + 1)}
                 </div>
                 <button onClick={() => shiftMonth(1)} style={navBtn} aria-label="next month">›</button>
@@ -503,7 +502,7 @@ export default function PhotoLogScreen() {
               {/* Weekday header */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 6 }}>
                 {t.photoLog.weekdays.map((w, i) => (
-                  <div key={i} style={{ textAlign: "center", fontSize: 13, fontWeight: 600, padding: "4px 0", color: i === 0 ? "#EC4899" : "#6b5a9e" }}>{w}</div>
+                  <div key={i} style={{ textAlign: "center", fontSize: 13, fontWeight: 600, padding: "4px 0", color: i === 0 ? "#E8648F" : "#6f6786" }}>{w}</div>
                 ))}
               </div>
 
@@ -521,9 +520,9 @@ export default function PhotoLogScreen() {
                     <button key={day} disabled={isFuture} onClick={() => pickDay(day)} style={{
                       aspectRatio: "1", border: "none", borderRadius: 12,
                       cursor: isFuture ? "default" : "pointer",
-                      background: isSel ? "linear-gradient(135deg, #7C3AED, #EC4899)"
-                        : isToday ? "rgba(124,58,237,0.12)" : "transparent",
-                      color: isFuture ? "#d8cfe8" : isSel ? "#fff" : "#1e0f3c",
+                      background: isSel ? "linear-gradient(135deg, #D9567F, #E8648F)"
+                        : isToday ? "rgba(217,86,127,0.12)" : "transparent",
+                      color: isFuture ? "#d8cfe8" : isSel ? "#fff" : "#2b2540",
                       fontSize: 15, fontWeight: isSel || isToday ? 700 : 500,
                       fontFamily: "'DM Sans', sans-serif", transition: "background 0.15s",
                     }}>{day}</button>
@@ -533,7 +532,7 @@ export default function PhotoLogScreen() {
 
               <button onClick={() => setShowCal(false)} style={{
                 width: "100%", marginTop: 16, padding: "12px", borderRadius: 14, border: "none",
-                background: "rgba(124,58,237,0.08)", color: "#7C3AED", fontSize: 15, fontWeight: 600,
+                background: "rgba(217,86,127,0.08)", color: "#D9567F", fontSize: 15, fontWeight: 600,
                 cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
               }}>{t.photoLog.cancel}</button>
             </div>
@@ -542,7 +541,7 @@ export default function PhotoLogScreen() {
       })()}
 
       <div style={{ padding: "36px 24px 20px" }}>
-        <div style={{ fontSize: 13, letterSpacing: 3, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
+        <div style={{ fontSize: 13, letterSpacing: 3, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
           {t.photoLog.subtitle}
         </div>
         <h1 style={{ fontFamily: titleFont, fontSize: 36, fontWeight: 400, lineHeight: 1.1, letterSpacing: 0 }}>
@@ -556,10 +555,9 @@ export default function PhotoLogScreen() {
         <div style={{
           display: "flex", gap: 6,
           background: "rgba(255,255,255,0.6)",
-          backdropFilter: "blur(16px)",
           borderRadius: 18, padding: 5, marginBottom: 24,
           border: "1px solid rgba(255,255,255,0.95)",
-          boxShadow: "0 4px 16px rgba(139,92,246,0.08)",
+          boxShadow: "0 4px 16px rgba(140,134,230,0.08)",
           position: "relative", zIndex: 1,
         }}>
           {[
@@ -588,15 +586,14 @@ export default function PhotoLogScreen() {
         {/* Child Selector */}
         {activeMode !== "smart" && <div className="label">{t.photoLog.whoFor}</div>}
         {childrenLoading ? (
-          <div style={{ textAlign: "center", padding: "24px 0", color: "#6b5a9e", fontSize: 15, position: "relative", zIndex: 1 }}>
+          <div style={{ textAlign: "center", padding: "24px 0", color: "#6f6786", fontSize: 15, position: "relative", zIndex: 1 }}>
             {t.photoLog.loadingChildren}
           </div>
         ) : children.length === 0 ? (
           <div style={{
             textAlign: "center", padding: "20px",
-            background: "rgba(255,255,255,0.65)", backdropFilter: "blur(16px)",
             border: "1px solid rgba(255,255,255,0.95)",
-            borderRadius: 18, color: "#6b5a9e", fontSize: 15, marginBottom: 24,
+            borderRadius: 18, color: "#6f6786", fontSize: 15, marginBottom: 24,
             position: "relative", zIndex: 1,
           }}>{t.photoLog.noChildren}</div>
         ) : activeMode === "smart" ? null : (
@@ -608,17 +605,16 @@ export default function PhotoLogScreen() {
                   background: selectedChildId === c.id
                     ? `linear-gradient(135deg, ${c.color}20, ${c.color}0c)`
                     : "rgba(255,255,255,0.65)",
-                  backdropFilter: "blur(16px)",
                   border: `2px solid ${selectedChildId === c.id ? c.color + "50" : "rgba(255,255,255,0.95)"}`,
                   cursor: "pointer", textAlign: "center", transition: "all 0.2s",
                   animation: `popIn 0.4s ${i * 0.08}s ease both`,
                   boxShadow: selectedChildId === c.id
                     ? `0 4px 20px ${c.color}20`
-                    : "0 4px 12px rgba(139,92,246,0.07)",
+                    : "0 4px 12px rgba(140,134,230,0.07)",
                   position: "relative", zIndex: 1,
                 }}>
-                <KidAvatar emoji={c.emoji} size={44} color={c.color} ring={selectedChildId === c.id} style={{ margin: "0 auto" }} />
-                <div style={{ fontSize: 13, color: selectedChildId === c.id ? c.color : "#6b5a9e", marginTop: 6, fontWeight: 600 }}>
+                <KidAvatar emoji={c.emoji} name={c.name} size={44} color={c.color} ring={selectedChildId === c.id} style={{ margin: "0 auto" }} />
+                <div style={{ fontSize: 13, color: selectedChildId === c.id ? c.color : "#6f6786", marginTop: 6, fontWeight: 600 }}>
                   {c.name}
                 </div>
               </button>
@@ -638,12 +634,12 @@ export default function PhotoLogScreen() {
             return (
               <button key={id} onClick={() => setDateMode(id)} style={{
                 flex: 1, padding: "12px", borderRadius: 14,
-                border: active ? "1px solid rgba(124,58,237,0.35)" : "1px solid rgba(255,255,255,0.95)",
-                background: active ? "rgba(124,58,237,0.1)" : "rgba(255,255,255,0.65)",
-                color: active ? "#7C3AED" : "#6b5a9e",
+                border: active ? "1px solid rgba(217,86,127,0.35)" : "1px solid rgba(255,255,255,0.95)",
+                background: active ? "rgba(217,86,127,0.1)" : "rgba(255,255,255,0.65)",
+                color: active ? "#D9567F" : "#6f6786",
                 cursor: "pointer", fontSize: 14, fontWeight: 600,
                 fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
-                boxShadow: active ? "0 4px 16px rgba(124,58,237,0.12)" : "0 2px 8px rgba(139,92,246,0.05)",
+                boxShadow: active ? "0 4px 16px rgba(217,86,127,0.12)" : "0 2px 8px rgba(140,134,230,0.05)",
               }}>{label}</button>
             );
           })}
@@ -651,11 +647,11 @@ export default function PhotoLogScreen() {
         {dateMode === "other" && (
           <button onClick={openCalendar} style={{
             width: "100%", marginBottom: 24, padding: "15px 18px", borderRadius: 14,
-            border: "1px solid rgba(124,58,237,0.25)", background: "rgba(255,255,255,0.8)",
-            color: customDate ? "#1e0f3c" : "#c4b8e0", fontSize: 16,
+            border: "1px solid rgba(217,86,127,0.25)", background: "rgba(255,255,255,0.8)",
+            color: customDate ? "#2b2540" : "#c4b8e0", fontSize: 16,
             fontFamily: "'DM Sans', sans-serif", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "space-between",
-            boxShadow: "0 2px 10px rgba(139,92,246,0.06)",
+            boxShadow: "0 2px 10px rgba(140,134,230,0.06)",
           }}>
             {customDate
               ? `${customDate.slice(0, 4)}. ${customDate.slice(5, 7)}. ${customDate.slice(8, 10)}`
@@ -686,7 +682,7 @@ export default function PhotoLogScreen() {
             {saveError && (
               <div style={{
                 marginTop: 12, padding: "12px 16px",
-                background: "rgba(236,72,153,0.08)", border: "1px solid rgba(236,72,153,0.22)",
+                background: "rgba(232,100,143,0.08)", border: "1px solid rgba(232,100,143,0.22)",
                 borderRadius: 14, color: "#9d174d", fontSize: 14,
               }}>{saveError}</div>
             )}
@@ -694,7 +690,7 @@ export default function PhotoLogScreen() {
             {bulkResult && (
               <div style={{ marginTop: 16 }}>
                 {bulkResult.length === 0 ? (
-                  <div style={{ fontSize: 14, color: "#6b5a9e", textAlign: "center", padding: 12 }}>
+                  <div style={{ fontSize: 14, color: "#6f6786", textAlign: "center", padding: 12 }}>
                     {t.photoLog.smartNone}
                   </div>
                 ) : (
@@ -704,14 +700,14 @@ export default function PhotoLogScreen() {
                       <div key={i} className="recent-log" style={{ animationDelay: `${i * 0.05}s` }}>
                         <div style={{
                           width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-                          background: "rgba(124,58,237,0.1)", border: "1px solid rgba(124,58,237,0.2)",
+                          background: "rgba(217,86,127,0.1)", border: "1px solid rgba(217,86,127,0.2)",
                           display: "flex", alignItems: "center", justifyContent: "center",
-                          fontSize: 13, fontWeight: 700, color: "#7C3AED", textAlign: "center", lineHeight: 1.1,
+                          fontSize: 13, fontWeight: 700, color: "#D9567F", textAlign: "center", lineHeight: 1.1,
                         }}>{t.categories[e.category]}</div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 15, color: "#1e0f3c", fontWeight: 500 }}>{e.desc}</div>
+                          <div style={{ fontSize: 15, color: "#2b2540", fontWeight: 500 }}>{e.desc}</div>
                           {e.daysAgo > 0 && (
-                            <div style={{ fontSize: 12, color: "#6b5a9e", marginTop: 2 }}>{t.photoLog.daysAgo(e.daysAgo)}</div>
+                            <div style={{ fontSize: 12, color: "#6f6786", marginTop: 2 }}>{t.photoLog.daysAgo(e.daysAgo)}</div>
                           )}
                           {children.length > 1 && (
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
@@ -721,7 +717,7 @@ export default function PhotoLogScreen() {
                                   <button key={c.id} onClick={() => setEntryChild(i, c.id)} style={{
                                     padding: "4px 11px", borderRadius: 999, fontSize: 12, fontWeight: 600,
                                     cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
-                                    border: `1px solid ${on ? c.color + "80" : "rgba(124,58,237,0.15)"}`,
+                                    border: `1px solid ${on ? c.color + "80" : "rgba(217,86,127,0.15)"}`,
                                     background: on ? `${c.color}22` : "rgba(255,255,255,0.7)",
                                     color: on ? c.color : "#a394c8",
                                   }}>{c.name}</button>
@@ -734,16 +730,16 @@ export default function PhotoLogScreen() {
                           )}
                         </div>
                         {Number(e.hours) > 0 && (
-                          <div style={{ fontSize: 15, fontWeight: 700, color: "#7C3AED", fontFamily: titleFont }}>{t.photoLog.hoursDisplay(Number(e.hours))}</div>
+                          <div style={{ fontSize: 15, fontWeight: 700, color: "#D9567F", fontFamily: titleFont }}>{t.photoLog.hoursDisplay(Number(e.hours))}</div>
                         )}
                         {Number(e.amount) > 0 && (
-                          <div style={{ fontSize: 15, fontWeight: 700, color: "#7C3AED", fontFamily: titleFont }}>{t.money(e.amount)}</div>
+                          <div style={{ fontSize: 15, fontWeight: 700, color: "#D9567F", fontFamily: titleFont }}>{t.money(e.amount)}</div>
                         )}
                       </div>
                     ))}
                     <button onClick={saveBulk} style={{
                       width: "100%", padding: "16px", borderRadius: 18, border: "none", marginTop: 8,
-                      background: saved ? "linear-gradient(135deg, #10B981, #06B6D4)" : "linear-gradient(135deg, #7C3AED, #EC4899)",
+                      background: saved ? "linear-gradient(135deg, #10B981, #06B6D4)" : "linear-gradient(135deg, #D9567F, #E8648F)",
                       color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer",
                       fontFamily: "'DM Sans', sans-serif",
                       opacity: bulkResult.some(e => !e.childId) ? 0.45 : 1,
@@ -771,7 +767,6 @@ export default function PhotoLogScreen() {
                     width: 34, height: 34, borderRadius: "50%",
                     border: "none", cursor: "pointer",
                     background: "rgba(30,15,60,0.55)",
-                    backdropFilter: "blur(8px)",
                     color: "#fff", fontSize: 20, lineHeight: 1,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     boxShadow: "0 2px 10px rgba(0,0,0,0.25)",
@@ -811,7 +806,7 @@ export default function PhotoLogScreen() {
                   <div style={{ fontSize: 16, color: "#FF3D92", fontWeight: 500, marginBottom: 6 }}>
                     {t.photoLog.tapPhoto}
                   </div>
-                  <div style={{ fontSize: 14, color: "#6b5a9e" }}>{t.photoLog.photoHint}</div>
+                  <div style={{ fontSize: 14, color: "#6f6786" }}>{t.photoLog.photoHint}</div>
                 </div>
               )}
             </div>
@@ -831,14 +826,14 @@ export default function PhotoLogScreen() {
               <button key={key} className="type-btn"
                 onClick={() => setLogType(key)}
                 style={{
-                  background: isActive ? "rgba(124,58,237,0.1)" : "rgba(255,255,255,0.65)",
-                  borderColor: isActive ? "rgba(124,58,237,0.35)" : "rgba(255,255,255,0.95)",
-                  color: isActive ? "#7C3AED" : "#6b5a9e",
-                  boxShadow: isActive ? "0 4px 16px rgba(124,58,237,0.12)" : "0 2px 8px rgba(139,92,246,0.05)",
+                  background: isActive ? "rgba(217,86,127,0.1)" : "rgba(255,255,255,0.65)",
+                  borderColor: isActive ? "rgba(217,86,127,0.35)" : "rgba(255,255,255,0.95)",
+                  color: isActive ? "#D9567F" : "#6f6786",
+                  boxShadow: isActive ? "0 4px 16px rgba(217,86,127,0.12)" : "0 2px 8px rgba(140,134,230,0.05)",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                   padding: "10px 2px", fontSize: 13, lineHeight: 1.15,
                 }}>
-                <Icon size={22} weight="duotone" color={isActive ? "#7C3AED" : "#6b5a9e"} />
+                <Icon size={22} weight="duotone" color={isActive ? "#D9567F" : "#6f6786"} />
                 {t.categories[key]}
               </button>
             );
@@ -850,7 +845,7 @@ export default function PhotoLogScreen() {
         <textarea className="glass-input" value={desc} onChange={e => setDesc(e.target.value)}
           placeholder={t.photoLog.descPlaceholder} rows={3}
           style={{ resize: "none", lineHeight: 1.7, marginBottom: 8 }} />
-        <div style={{ fontSize: 15, color: "#6b5a9e", margin: "0 0 14px", paddingLeft: 4, lineHeight: 1.7 }}>
+        <div style={{ fontSize: 15, color: "#6f6786", margin: "0 0 14px", paddingLeft: 4, lineHeight: 1.7 }}>
           💡 {t.photoLog.descExample}
         </div>
 
@@ -889,8 +884,7 @@ export default function PhotoLogScreen() {
         {saveError && (
           <div style={{
             marginTop: 12, padding: "12px 16px",
-            background: "rgba(236,72,153,0.08)", backdropFilter: "blur(16px)",
-            border: "1px solid rgba(236,72,153,0.22)",
+            border: "1px solid rgba(232,100,143,0.22)",
             borderRadius: 14, color: "#9d174d", fontSize: 14,
           }}>{saveError}</div>
         )}
@@ -899,14 +893,14 @@ export default function PhotoLogScreen() {
           width: "100%", padding: "17px", borderRadius: 20,
           background: saved
             ? "linear-gradient(135deg, #10B981, #06B6D4)"
-            : "linear-gradient(135deg, #7C3AED, #EC4899)",
+            : "linear-gradient(135deg, #D9567F, #E8648F)",
           border: "none", cursor: "pointer",
           fontWeight: 700, color: "#fff", fontSize: 17,
           fontFamily: "'DM Sans', sans-serif",
           marginTop: 18, transition: "all 0.3s",
           boxShadow: saved
             ? "0 6px 28px rgba(16,185,129,0.35)"
-            : "0 6px 28px rgba(124,58,237,0.35)",
+            : "0 6px 28px rgba(217,86,127,0.35)",
           opacity: !selectedChildId ? 0.45 : 1,
           position: "relative", zIndex: 1,
         }}>
@@ -931,28 +925,28 @@ export default function PhotoLogScreen() {
                 display: "flex", alignItems: "center", justifyContent: "center",
                 }}><KidIcon emoji={log.child.emoji} size={20} color={log.child.color} /></div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 15, color: "#1e0f3c", fontWeight: 500 }}>{log.desc}</div>
-                  <div style={{ fontSize: 15, color: "#6b5a9e", marginTop: 3 }}>
+                  <div style={{ fontSize: 15, color: "#2b2540", fontWeight: 500 }}>{log.desc}</div>
+                  <div style={{ fontSize: 15, color: "#6f6786", marginTop: 3 }}>
                     {log.child.name} · {t.categories[log.category] || t.logTypes[log.type] || ""}
                     {log.createdAt ? ` · ${formatDate(log.createdAt)}` : ""}
                   </div>
                 </div>
                 {log.amount > 0 && (
                   <div style={{
-                    fontSize: 15, fontWeight: 700, color: "#7C3AED",
+                    fontSize: 15, fontWeight: 700, color: "#D9567F",
                     fontFamily: titleFont,
                   }}>{t.money(log.amount)}</div>
                 )}
                 {!(log.amount > 0) && log.hours > 0 && (
                   <div style={{
-                    fontSize: 15, fontWeight: 700, color: "#6366F1",
+                    fontSize: 15, fontWeight: 700, color: "#7F7AE0",
                     fontFamily: titleFont,
                   }}>{t.photoLog.hoursDisplay(log.hours)}</div>
                 )}
                 <button onClick={() => navigate(`/child/${log.child.id}/log/${log.id}`)} style={{
                   flexShrink: 0, padding: "7px 12px", borderRadius: 12,
-                  border: "1px solid rgba(124,58,237,0.25)", background: "rgba(124,58,237,0.07)",
-                  color: "#7C3AED", fontSize: 13, fontWeight: 600, cursor: "pointer",
+                  border: "1px solid rgba(217,86,127,0.25)", background: "rgba(217,86,127,0.07)",
+                  color: "#D9567F", fontSize: 13, fontWeight: 600, cursor: "pointer",
                   fontFamily: "'DM Sans', sans-serif", display: "flex", alignItems: "center", gap: 5,
                 }}>
                   <PencilSimple size={15} weight="bold" /> {t.logEdit.edit}
