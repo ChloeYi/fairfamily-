@@ -52,3 +52,10 @@ FairFamily-*.zip
 bundletool.jar
 *.bak
 appeal-draft.md
+
+# Generated media (content-studio)
+output/*
+!output/**/.gitkeep
+*.mp3
+*.mp4
+*.wav
