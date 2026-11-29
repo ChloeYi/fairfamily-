@@ -329,7 +329,10 @@ async function actionJoin(db, me, profile, rawCode) {
   if (myMembers.length > 0) return { error: "has_members" };
 
   // Rate-limit wrong guesses: 6 digits is only 1,000,000 combinations.
-  const limiterPath = `users/${me.uid}/meta/familyJoin`;
+  // Kept in its own top-level collection, not under users/{uid}, because no
+  // security rule covers familyJoinAttempts — so the client cannot reset its
+  // own counter, while the service account here still can.
+  const limiterPath = `familyJoinAttempts/${me.uid}`;
   const limiter = await db.get(limiterPath);
   const windowStart = Date.parse(limiter?.windowStart || 0);
   const inWindow = Number.isFinite(windowStart) && Date.now() - windowStart < JOIN_WINDOW_MS;
