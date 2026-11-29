@@ -1,3 +1,4 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { claude as client, DailyLimitError, textOf } from "../lib/claude";
@@ -204,7 +205,7 @@ export default function PhotoLogScreen() {
   const [bulkResult, setBulkResult] = useState(null);
   const fileRef = useRef();
 
-  const uid = auth.currentUser?.uid;
+  const uid = getDataUid();
 
   useEffect(() => {
     if (!uid) return;
@@ -368,7 +369,7 @@ export default function PhotoLogScreen() {
     if (!user) { setSaveError(t.photoLog.mustLogin); return; }
     try {
       // Blank fields are allowed — description falls back to the category label.
-      await writeLog(user.uid, selectedChildId, {
+      await writeLog(getDataUid(), selectedChildId, {
         category: logType,
         desc: desc.trim() || t.categories[logType],
         amount,
@@ -429,7 +430,7 @@ export default function PhotoLogScreen() {
       for (const e of bulkResult) {
         const child = children.find(c => c.id === e.childId);
         const when = e.daysAgo > 0 ? dateDaysAgo(e.daysAgo) : null;
-        await writeLog(user.uid, e.childId, {
+        await writeLog(getDataUid(), e.childId, {
           category: e.category, desc: e.desc || t.categories[e.category],
           amount: e.amount, hours: e.hours, times: e.times, age: ageAt(child, when),
           createdAt: when || serverTimestamp(),
