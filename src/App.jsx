@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
+import { setDataUid } from "./lib/family";
 import { doc, getDoc, updateDoc, collection, getDocs } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { LanguageProvider, useLanguage } from "./hooks/useLanguage";
@@ -299,9 +300,14 @@ export default function App() {
       if (firebaseUser) {
         const uid = firebaseUser.uid;
         
-        // 1. 온보딩 상태 확인
+        // 1. 온보딩 상태 확인 + 공동육아(가족 공유) 데이터 소유자 확인
         const snap = await getDoc(doc(db, "users", uid));
-        setOnboardingDone(snap.exists() && snap.data().onboardingComplete === true);
+        const profile = snap.exists() ? snap.data() : {};
+        // 파트너의 가족에 참여했다면 dataUid가 파트너(소유자) uid를 가리킴
+        const ownerUid = profile.dataUid && profile.dataUid !== uid ? profile.dataUid : uid;
+        setDataUid(ownerUid);
+        // 참여한 사람은 이미 아이가 등록돼 있으니 온보딩을 건너뜀
+        setOnboardingDone(ownerUid !== uid || profile.onboardingComplete === true);
         setUser(firebaseUser);
 
         // 2. 안전한 노란색 컬러 마이그레이션 실행
@@ -322,6 +328,7 @@ export default function App() {
           }
         }
       } else {
+        setDataUid(null);
         setUser(null);
         setOnboardingDone(false);
       }

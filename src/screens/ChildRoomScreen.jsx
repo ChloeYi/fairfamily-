@@ -1,10 +1,11 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   doc, collection, onSnapshot, addDoc, updateDoc,
   increment, serverTimestamp, query, orderBy,
 } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
 import KidAvatar, { AVATAR_KEYS } from "../components/KidAvatar";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -96,7 +97,7 @@ export default function ChildRoomScreen() {
   const [customDate, setCustomDate] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const uid = auth.currentUser?.uid;
+  const uid = getDataUid();
 
   useEffect(() => {
     if (!uid || !id) return;

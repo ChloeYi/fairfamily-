@@ -31,10 +31,11 @@ export function LanguageProvider({ children }) {
 
   const t = lang === "ko" ? ko : en;
 
-  // Korean titles use Bagel Fat One; English keeps the original display font.
+  // Calm serif titles: DM Serif Display (en) / Gowun Batang (ko). Both look right at
+  // normal weights, so existing fontWeight values on titles keep working.
   const titleFont = lang === "ko"
-    ? "'Bagel Fat One', sans-serif"
-    : "'Climate Crisis', sans-serif";
+    ? "'Gowun Batang', 'Nanum Myeongjo', serif"
+    : "'DM Serif Display', Georgia, serif";
 
   return (
     <LanguageContext.Provider value={{ t, lang, toggle, titleFont }}>

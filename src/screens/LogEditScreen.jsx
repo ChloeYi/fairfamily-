@@ -1,7 +1,8 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
 import { useLanguage } from "../hooks/useLanguage";
 import { Clock, CurrencyDollar, Gift, GraduationCap, UsersThree, Heart, Sparkle, Heartbeat, ArrowLeft, Trash } from "@phosphor-icons/react";
 
@@ -29,7 +30,7 @@ export default function LogEditScreen() {
   const { childId, logId } = useParams();
   const navigate = useNavigate();
   const { t, titleFont } = useLanguage();
-  const uid = auth.currentUser?.uid;
+  const uid = getDataUid();
 
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);

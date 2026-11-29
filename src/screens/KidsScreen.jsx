@@ -1,7 +1,8 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { collection, onSnapshot, addDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
 import KidAvatar from "../components/KidAvatar";
 import { useLanguage } from "../hooks/useLanguage";
 import { Trash, CaretRight } from "@phosphor-icons/react";
@@ -93,7 +94,7 @@ export default function KidsScreen() {
   const [form, setForm] = useState({ name: "", birthYear: "" });
   const [saving, setSaving] = useState(false);
 
-  const uid = auth.currentUser?.uid;
+  const uid = getDataUid();
 
   useEffect(() => {
     if (!uid) return;

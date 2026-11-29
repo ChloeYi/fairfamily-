@@ -1,8 +1,10 @@
+import { getDataUid } from "../lib/family";
 import { useState } from "react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import { useLanguage } from "../hooks/useLanguage";
 import { UsersThree, Baby, Command } from "@phosphor-icons/react";
+import { JoinCodeBox } from "../components/FamilyCard";
 
 const BG = "linear-gradient(160deg, #f8f0ff 0%, #eef2ff 50%, #fdf4ff 100%)";
 
@@ -146,6 +148,7 @@ export default function OnboardingScreen({ onDone }) {
   const [children, setChildren] = useState([]);
   const [childForm, setChildForm] = useState({ name: "", birthYear: "" });
   const [saving, setSaving] = useState(false);
+  const [showJoin, setShowJoin] = useState(false);
 
   const base = {
     minHeight: "100vh", background: BG,
@@ -223,6 +226,18 @@ export default function OnboardingScreen({ onDone }) {
         <Command size={20} weight="bold" />
         {t.onboarding.s0btn}
       </button>
+      <div style={{ marginTop: 22, width: "100%", maxWidth: 320, position: "relative", zIndex: 1 }}>
+        {showJoin ? (
+          <JoinCodeBox />
+        ) : (
+          <button onClick={() => setShowJoin(true)} style={{
+            background: "none", border: "none", cursor: "pointer", color: "#6d28d9",
+            fontSize: 15, fontWeight: 600, textDecoration: "underline", fontFamily: "'DM Sans', sans-serif",
+          }}>
+            {t.family.haveCode}
+          </button>
+        )}
+      </div>
     </div>
   );
 
@@ -422,7 +437,7 @@ export default function OnboardingScreen({ onDone }) {
     if (user && children.length > 0) {
       try {
         for (const child of children) {
-          await addDoc(collection(db, "users", user.uid, "children"), {
+          await addDoc(collection(db, "users", getDataUid(), "children"), {
             name: child.name, age: child.age, birthYear: child.birthYear,
             emoji: child.emoji, color: child.color,
             totalSpent: 0, giftCount: 0,
