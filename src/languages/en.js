@@ -344,6 +344,14 @@ export default {
         ? `Just write what happened today.\ne.g. "Drove ${a} to math class, played Lego with ${b} for 30 min. Yesterday bought ${a} sneakers, $45"\nAI splits it by child and category.`
         : `Just write what happened today.\ne.g. "Played Lego with ${a} for 30 min. Yesterday bought sneakers, $45"\nAI splits it into entries.`;
     },
+    occasionLabel: "Quick occasions",
+    occasionChips: [
+      { e: "🎂", label: "Birthday", text: "Birthday — cake and " },
+      { e: "🎒", label: "First day", text: "First day of school — " },
+      { e: "🎓", label: "Graduation", text: "Graduation — " },
+      { e: "🧧", label: "Holiday", text: "Holiday — " },
+      { e: "🎁", label: "Gift", text: "Gift — " },
+    ],
     smartPickChild: "Some entries don't have a child yet — tap a name.",
     smartWhichChild: "Who is this for? Tap a name",
     daysAgo: (n) => (n === 1 ? "Yesterday" : `${n} days ago`),

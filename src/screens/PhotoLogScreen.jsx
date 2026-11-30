@@ -666,6 +666,23 @@ export default function PhotoLogScreen() {
         {/* SMART (write-it-all) MODE */}
         {activeMode === "smart" && (
           <div style={{ marginBottom: 24, animation: "fadeUp 0.4s ease both", position: "relative", zIndex: 1 }}>
+            {/* Occasion quick chips — one tap starts a record (birthday, school, holiday...) */}
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 10, WebkitOverflowScrolling: "touch" }}>
+              {(t.photoLog.occasionChips || []).map((c) => (
+                <button key={c.label} onClick={() => {
+                  const name = children.length === 1 ? `${children[0].name} ` : "";
+                  const tpl = `${name}${c.text}`;
+                  setBulkText(prev => (prev && prev.trim() ? `${prev.replace(/\s+$/, "")}\n${tpl}` : tpl));
+                }} style={{
+                  flex: "0 0 auto", padding: "8px 14px", borderRadius: 999,
+                  border: "1.5px solid rgba(232,100,143,0.35)", background: "rgba(255,255,255,0.75)",
+                  color: "#574e6e", fontSize: 13.5, fontWeight: 700, cursor: "pointer",
+                  display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
+                }}>
+                  <span style={{ fontSize: 15 }}>{c.e}</span>{c.label}
+                </button>
+              ))}
+            </div>
             <textarea className="glass-input" value={bulkText}
               onChange={e => setBulkText(e.target.value)}
               placeholder={t.photoLog.smartPlaceholder(children.map(c => c.name))} rows={5} autoFocus
