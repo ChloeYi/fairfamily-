@@ -13,7 +13,7 @@ import WatercolorRadar from "../components/WatercolorRadar";
 import AgeCompareTable from "../components/AgeCompareTable";
 import CuteIcon from "../components/CuteIcon";
 import { fetchFamily } from "../lib/family";
-import { DEMO_CHILDREN, DEMO_LIFE } from "../lib/demoFamily";
+import { getDemoChildren, getDemoLife } from "../lib/demoFamily";
 import LifeLineGraph from "./LifeLineGraph";
 import KidAvatar from "../components/KidAvatar";
 
@@ -71,7 +71,7 @@ export default function HomeScreen() {
   const sample = totalLogs === 0;
   // 예시 가족(서아 16, 이준 12): 기록이 하나도 없는 동안 모든 그래프를 채우고,
   // 진짜 기록이 생기면 통째로 사라진다. 화면에는 반드시 "예시 데이터"로 표시.
-  const view = sample ? DEMO_CHILDREN : children;
+  const view = sample ? getDemoChildren(lang) : children;
   const axes = t.dashboard.radarCats;
 
   const series = useMemo(() => view.map((c) => ({
@@ -334,7 +334,7 @@ export default function HomeScreen() {
       {view.length > 0 && (
         <div style={{ ...card, marginTop: 14, padding: "18px 16px", position: "relative", opacity: sample ? 0.8 : 1 }}>
           {sample && <SampleBadge label={h.sampleData} />}
-          <LifeLineGraph sample={sample ? DEMO_LIFE : null} data={sample ? null : children} />
+          <LifeLineGraph sample={sample ? getDemoLife(lang) : null} data={sample ? null : children} />
         </div>
       )}
 

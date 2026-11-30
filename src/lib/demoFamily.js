@@ -80,32 +80,110 @@ function build(id, name, color, emoji, age, rows) {
   return { id, name, color, emoji, age, logs, counts, totalSpent, logCount: logs.length };
 }
 
-const raw = [
-  build("demo-seoa", "서아", "#e8648f", "🌸", 16, SEOA_LOGS),
-  build("demo-ijun", "이준", "#8c86e6", "⚡", 12, IJUN_LOGS),
+// English sample family: same shape as the Korean one, but English names,
+// English descriptions, and dollar-scale amounts (en.js renders money as $).
+const MIA_LOGS = [
+  [0, "experiences", "First studio photo shoot", 0],
+  [1, "experiences", "First birthday party", 400],
+  [2, "school", "First day of daycare", 0],
+  [2, "emotional", "First 'mama' and a big hug", 0],
+  [3, "time", "Bedtime stories every night", 0],
+  [3, "gifts", "Christmas doll", 25],
+  [4, "gifts", "First bicycle", 90],
+  [4, "oneOnOne", "Zoo date, just the two of us", 0],
+  [5, "school", "Learned to read", 0],
+  [5, "health", "Three days of flu care", 0],
+  [6, "school", "Started elementary school", 0],
+  [6, "experiences", "Family trip to celebrate", 250],
+  [7, "school", "Started piano lessons", 140],
+  [7, "time", "Park outings every weekend", 0],
+  [8, "oneOnOne", "Camping with dad, just us", 0],
+  [8, "gifts", "Birthday roller skates", 70],
+  [9, "gifts", "First phone", 300],
+  [9, "emotional", "Listened about a friend fight", 0],
+  [10, "experiences", "Family trip to Hawaii", 600],
+  [10, "health", "Orthodontist consultation", 40],
+  [11, "school", "Started math tutoring", 180],
+  [11, "time", "Baking together every Wednesday", 0],
+  [12, "school", "Elementary school graduation", 0],
+  [12, "gifts", "Graduation sneakers", 95],
+  [13, "school", "Started middle school", 0],
+  [13, "emotional", "Late-night talk about growing up", 0],
+  [14, "health", "Got braces", 400],
+  [14, "oneOnOne", "Art museum with mom, just us", 0],
+  [15, "experiences", "Family beach trip", 300],
+  [15, "money", "Allowance raise", 40],
+  [16, "gifts", "Birthday tablet", 450],
+  [16, "time", "Midnight snacks and chats", 0],
 ];
 
-// Same scoring as useFamilyData, so the radar looks like real data would.
-const maxCount = {};
-CATS.forEach((k) => { maxCount[k] = Math.max(...raw.map((m) => m.counts[k]), 1); });
-const maxSpent = Math.max(...raw.map((m) => m.totalSpent), 1);
+const LEO_LOGS = [
+  [0, "experiences", "First steps", 0],
+  [1, "experiences", "First birthday party", 400],
+  [1, "emotional", "Rocked him to sleep all night", 0],
+  [2, "school", "Started daycare", 0],
+  [3, "gifts", "Dinosaur toy set", 40],
+  [3, "time", "Evening block play every day", 0],
+  [4, "school", "Started karate", 110],
+  [4, "oneOnOne", "Aquarium with mom, just us", 0],
+  [5, "time", "Taught him to ride a bike", 0],
+  [5, "health", "Broken arm care", 90],
+  [6, "school", "Started elementary school", 0],
+  [6, "gifts", "First-day backpack", 75],
+  [7, "school", "Joined the soccer club", 90],
+  [7, "emotional", "Comforted him after a lost game", 0],
+  [8, "gifts", "Birthday game console", 280],
+  [8, "time", "Soccer practice every weekend", 0],
+  [9, "experiences", "Family trip to Hawaii", 600],
+  [9, "oneOnOne", "Ballgame with dad, just us", 0],
+  [10, "school", "Started swim lessons", 70],
+  [11, "school", "Started math tutoring", 180],
+  [11, "health", "Eye exam and first glasses", 120],
+  [12, "experiences", "Birthday party", 120],
+  [12, "time", "Late-night ramen together", 0],
+];
 
-export const DEMO_CHILDREN = raw.map((c) => ({
-  ...c,
-  scores: Object.fromEntries(CATS.map((k) => [
-    k,
-    k === "money"
-      ? Math.round((c.totalSpent / maxSpent) * 100)
-      : Math.round((c.counts[k] / maxCount[k]) * 100),
-  ])),
-}));
-
-// Life graph shape: children with prebuilt event lists.
-export const DEMO_LIFE = {
-  children: DEMO_CHILDREN.map((c) => ({
-    id: c.id, name: c.name, color: c.color, emoji: c.emoji, age: c.age,
-    events: c.logs.map((l) => ({
-      age: l.age, desc: l.desc, category: l.category, amount: l.amount || 0, times: 1,
+function makeSet(defs) {
+  const raw = defs.map((d) => build(...d));
+  // Same scoring as useFamilyData, so the radar looks like real data would.
+  const maxCount = {};
+  CATS.forEach((k) => { maxCount[k] = Math.max(...raw.map((m) => m.counts[k]), 1); });
+  const maxSpent = Math.max(...raw.map((m) => m.totalSpent), 1);
+  const children = raw.map((c) => ({
+    ...c,
+    scores: Object.fromEntries(CATS.map((k) => [
+      k,
+      k === "money"
+        ? Math.round((c.totalSpent / maxSpent) * 100)
+        : Math.round((c.counts[k] / maxCount[k]) * 100),
+    ])),
+  }));
+  // Life graph shape: children with prebuilt event lists.
+  const life = {
+    children: children.map((c) => ({
+      id: c.id, name: c.name, color: c.color, emoji: c.emoji, age: c.age,
+      events: c.logs.map((l) => ({
+        age: l.age, desc: l.desc, category: l.category, amount: l.amount || 0, times: 1,
+      })),
     })),
-  })),
+  };
+  return { children, life };
+}
+
+const SETS = {
+  ko: makeSet([
+    ["demo-seoa", "서아", "#e8648f", "🌸", 16, SEOA_LOGS],
+    ["demo-ijun", "이준", "#8c86e6", "⚡", 12, IJUN_LOGS],
+  ]),
+  en: makeSet([
+    ["demo-mia", "Mia", "#e8648f", "🌸", 16, MIA_LOGS],
+    ["demo-leo", "Leo", "#8c86e6", "⚡", 12, LEO_LOGS],
+  ]),
 };
+
+export function getDemoChildren(lang) { return (SETS[lang] || SETS.en).children; }
+export function getDemoLife(lang) { return (SETS[lang] || SETS.en).life; }
+
+// Backwards-compatible Korean defaults.
+export const DEMO_CHILDREN = SETS.ko.children;
+export const DEMO_LIFE = SETS.ko.life;
