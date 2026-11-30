@@ -303,10 +303,10 @@ export default function HomeScreen() {
         <button onClick={() => navigate("/photo-log")} style={{
           pointerEvents: "auto", display: "flex", alignItems: "center", gap: 10, width: "100%", maxWidth: 480, margin: "0 auto",
           padding: "15px 18px", borderRadius: 999, border: "1.5px dashed #d7c8bb", background: "rgba(255,250,244,0.96)",
-          color: "var(--ink-2)", fontSize: 15, cursor: "pointer", fontFamily: "inherit", textAlign: "left",
+          color: "var(--ink)", fontSize: 16.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", textAlign: "left",
           boxShadow: "0 8px 24px rgba(120,90,70,0.1)",
         }}>
-          <PencilSimple size={20} /> {h.askBar}
+          <PencilSimple size={21} weight="bold" /> {h.askBar}
         </button>
       </div>
     </div>
