@@ -116,16 +116,17 @@ export default function LoginScreen() {
       fontFamily: "'DM Sans','Nanum Gothic',sans-serif",
       position: "relative", overflow: "hidden", zIndex: 1,
     }}>
-      {/* Logo: two overlapping paint blobs */}
+      {/* Logo: the FairFamily mark (scale with three kids) */}
       <div style={{ textAlign: "center", marginBottom: 44, animation: "fadeUp 0.6s ease both" }}>
-        <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style={{ display: "block", margin: "0 auto 18px" }}>
-          <defs>
-            <filter id="lg-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" /></filter>
-          </defs>
-          <path d="M26 62c-6-22 10-42 34-44 24-2 46 12 44 36-2 26-22 44-46 42-18-1-26-14-32-34z" fill="#e8648f" opacity="0.5" filter="url(#lg-blur)" />
-          <path d="M26 62c-6-22 10-42 34-44 24-2 46 12 44 36-2 26-22 44-46 42-18-1-26-14-32-34z" fill="#e8648f" opacity="0.55" />
-          <path d="M58 70c-2-18 10-34 28-34 18 0 32 14 28 34-4 20-22 30-36 26-12-3-18-12-20-26z" fill="#8c86e6" opacity="0.6" />
-        </svg>
+        <img
+          src={`${process.env.PUBLIC_URL}/img/logo-mark.png`}
+          alt=""
+          width="128" height="128"
+          style={{
+            display: "block", margin: "0 auto 18px", borderRadius: "50%",
+            boxShadow: "0 12px 32px rgba(232,100,143,0.28), 0 0 0 6px rgba(255,255,255,0.75)",
+          }}
+        />
         <h1 style={{ fontFamily: titleFont, fontSize: 48, fontWeight: 700, lineHeight: 1, margin: 0, color: "var(--ink)" }}>
           {lang === "ko" ? "페어패밀리" : "FairFamily"}
         </h1>
