@@ -279,19 +279,17 @@ export default function App() {
           <Route path="/onboarding" element={<Navigate to="/" replace />} />
 
           <Route path="/login" element={
-            user && onboardingDone ? <Navigate to="/dashboard" replace />
-            : user && !onboardingDone ? <Navigate to="/start" replace />
-            : <LoginScreen />
+            user ? <Navigate to="/dashboard" replace /> : <LoginScreen />
           } />
+          {/* 아이 입력은 더 이상 필수 관문이 아니다: 홈의 '아이 추가'로 언제든 올 수 있는
+              선택 화면. 초대 코드 입력(JoinCodeBox)도 여기 있다. */}
           <Route path="/start" element={
             !user ? <Navigate to="/login" replace />
-            : onboardingDone ? <Navigate to="/dashboard" replace />
             : <FirstChildScreen onDone={handleOnboardingDone} />
           } />
 
           <Route path="/dashboard" element={
             !user ? <Navigate to="/login" replace />
-            : !onboardingDone ? <Navigate to="/start" replace />
             : <><HomeScreen /><BottomNav /></>
           } />
           <Route path="/compare" element={
