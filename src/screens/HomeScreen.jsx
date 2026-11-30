@@ -10,6 +10,8 @@ import {
   enableWeeklyReminder, refreshWeeklyReminder,
 } from "../lib/notifications";
 import WatercolorRadar from "../components/WatercolorRadar";
+import AgeCompareTable from "../components/AgeCompareTable";
+import LifeLineGraph from "./LifeLineGraph";
 import KidAvatar from "../components/KidAvatar";
 
 const SAMPLES = [
@@ -153,8 +155,8 @@ export default function HomeScreen() {
       {children.length > 0 && (
         <div style={{ display: "flex", justifyContent: "center", gap: 18, margin: "2px 0 14px", fontSize: 14, color: "var(--ink-2)" }}>
           {children.map((c) => (
-            <span key={c.id} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <i style={{ width: 10, height: 10, borderRadius: "50%", background: c.color, display: "inline-block" }} />{c.name}
+            <span key={c.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: c.color, fontWeight: 700 }}>
+              <KidAvatar name={c.name} emoji={c.emoji} color={c.color} size={26} />{c.name}
             </span>
           ))}
         </div>
@@ -228,7 +230,6 @@ export default function HomeScreen() {
 
       {/* detailed comparison, always visible — no tap needed */}
       {!sample && children.length > 0 && (() => {
-        const moneyMax = Math.max(...children.map((c) => c.totalSpent));
         return (
           <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
             <div style={{ fontFamily: titleFont, fontSize: 22, fontWeight: 700, marginBottom: 12 }}>{h.cmpTitle}</div>
@@ -238,8 +239,8 @@ export default function HomeScreen() {
                   <th style={{ textAlign: "left", padding: "6px 4px", color: "var(--ink-2)", fontWeight: 600, borderBottom: "1px solid var(--line)" }} />
                   {children.map((c) => (
                     <th key={c.id} style={{ padding: "6px 4px", borderBottom: "1px solid var(--line)" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 700, color: "var(--ink)" }}>
-                        <i style={{ width: 9, height: 9, borderRadius: "50%", background: c.color, display: "inline-block" }} />
+                      <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 3, fontWeight: 700, color: c.color }}>
+                        <KidAvatar name={c.name} emoji={c.emoji} color={c.color} size={34} />
                         {c.name}
                       </span>
                     </th>
@@ -279,12 +280,23 @@ export default function HomeScreen() {
                 </tr>
               </tbody>
             </table>
-            <div style={{ textAlign: "right", marginTop: 8 }}>
-              <button onClick={() => navigate("/compare")} style={{ background: "none", border: "none", color: "var(--ink-2)", cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 4 }}>{h.ageDetail}</button>
-            </div>
           </div>
         );
       })()}
+
+      {/* life graph — same block the old dashboard had */}
+      {!sample && children.length > 0 && (
+        <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
+          <LifeLineGraph />
+        </div>
+      )}
+
+      {/* the previous detailed comparison (나이별 비교), all visible at once */}
+      {!sample && children.length > 0 && (
+        <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
+          <AgeCompareTable children={children} />
+        </div>
+      )}
 
       {/* quick log entry */}
       <div style={{ position: "fixed", left: 0, right: 0, bottom: 84, zIndex: 40, padding: "0 20px", pointerEvents: "none" }}>

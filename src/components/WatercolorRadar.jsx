@@ -56,9 +56,18 @@ export default function WatercolorRadar({ axes, series, size = 320, faded = fals
         </filter>
       </defs>
 
-      {/* guide rings */}
+      {/* guide net: rings + spokes, kept soft so the watercolor stays the hero */}
       <circle cx={cx} cy={cy} r={R} fill="none" stroke="#d8ccc0" strokeWidth="1" strokeDasharray="2 5" />
+      <circle cx={cx} cy={cy} r={R * 0.8} fill="none" stroke="#e6dbd0" strokeWidth="1" strokeDasharray="2 6" opacity="0.8" />
       <circle cx={cx} cy={cy} r={R * 0.6} fill="none" stroke="#e6dbd0" strokeWidth="1" strokeDasharray="2 6" />
+      <circle cx={cx} cy={cy} r={R * 0.4} fill="none" stroke="#e6dbd0" strokeWidth="1" strokeDasharray="2 6" opacity="0.8" />
+      <circle cx={cx} cy={cy} r={R * 0.2} fill="none" stroke="#ece2d8" strokeWidth="1" strokeDasharray="2 6" opacity="0.8" />
+      {axes.map((a, i) => (
+        <line key={`spoke-${a.key}`}
+          x1={cx + Math.cos(angle(i)) * R * 0.2} y1={cy + Math.sin(angle(i)) * R * 0.2}
+          x2={cx + Math.cos(angle(i)) * R} y2={cy + Math.sin(angle(i)) * R}
+          stroke="#e0d4c8" strokeWidth="1" strokeDasharray="2 5" opacity="0.9" />
+      ))}
 
       <g opacity={faded ? 0.42 : 1}>
         {series.map((s, si) => {
