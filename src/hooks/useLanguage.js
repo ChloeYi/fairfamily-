@@ -31,11 +31,8 @@ export function LanguageProvider({ children }) {
 
   const t = lang === "ko" ? ko : en;
 
-  // Calm serif titles: DM Serif Display (en) / Gowun Batang (ko). Both look right at
-  // normal weights, so existing fontWeight values on titles keep working.
-  const titleFont = lang === "ko"
-    ? "'Gowun Batang', 'Nanum Myeongjo', serif"
-    : "'DM Serif Display', Georgia, serif";
+  // Season 2: one soft handwritten title font for both languages.
+  const titleFont = "'Gaegu', 'Nanum Pen Script', cursive";
 
   return (
     <LanguageContext.Provider value={{ t, lang, toggle, titleFont }}>

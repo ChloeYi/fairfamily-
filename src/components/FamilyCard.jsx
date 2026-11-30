@@ -15,34 +15,34 @@ import { useLanguage } from "../hooks/useLanguage";
 import { UsersThree, Copy, Check, ShareNetwork, ArrowClockwise, UserMinus, SignOut } from "@phosphor-icons/react";
 
 const card = {
-  background: "rgba(255,255,255,0.72)", backdropFilter: "blur(24px)",
   border: "1px solid rgba(255,255,255,0.95)", borderRadius: 24, padding: 22, marginBottom: 16,
-  boxShadow: "0 8px 32px rgba(139,92,246,0.1), inset 0 1px 0 rgba(255,255,255,1)",
+  boxShadow: "0 8px 32px rgba(140,134,230,0.1), inset 0 1px 0 rgba(255,255,255,1)",
   position: "relative", zIndex: 1,
 };
 const cardTitle = {
   display: "flex", alignItems: "center", gap: 9, fontSize: 20, fontWeight: 700,
-  color: "#1e0f3c", marginBottom: 10,
+  color: "#2b2540", marginBottom: 10,
 };
 const cardSub = { fontSize: 15, color: "#5b4899", marginBottom: 16, lineHeight: 1.65 };
 
 const primaryBtn = {
-  width: "100%", padding: "14px 18px", borderRadius: 16, border: "none", cursor: "pointer",
-  background: "linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)", color: "#fff",
+  width: "100%", padding: "14px 18px", borderRadius: 999, border: "none", cursor: "pointer",
+  background: "linear-gradient(135deg, #ee7aa0 0%, #e8648f 55%, #d9567f 100%)",
+  boxShadow: "0 10px 28px rgba(232,100,143,0.35)", color: "#fff",
   fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center",
   justifyContent: "center", gap: 8,
 };
 const ghostBtn = {
-  flex: 1, padding: "11px 12px", borderRadius: 13, cursor: "pointer",
-  border: "1px solid rgba(124,58,237,0.25)", background: "rgba(255,255,255,0.8)",
-  color: "#6d28d9", fontSize: 14.5, fontWeight: 650,
+  flex: 1, padding: "11px 12px", borderRadius: 999, cursor: "pointer",
+  border: "1px solid rgba(217,86,127,0.3)", background: "rgba(255,255,255,0.8)",
+  color: "#d9567f", fontSize: 14.5, fontWeight: 650,
   display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
 };
 const linkBtn = {
-  background: "none", border: "none", cursor: "pointer", color: "#6d28d9",
+  background: "none", border: "none", cursor: "pointer", color: "#d9567f",
   fontSize: 14.5, fontWeight: 600, textDecoration: "underline", padding: 0,
 };
-const errorText = { fontSize: 14, color: "#b91c1c", marginTop: 10, lineHeight: 1.55 };
+const errorText = { fontSize: 14, color: "#a53a5f", marginTop: 10, lineHeight: 1.55 };
 
 const disabled = { opacity: 0.6, cursor: "default" };
 
@@ -121,8 +121,8 @@ export function JoinCodeBox({ onJoined, compact = false }) {
           disabled={busy}
           style={{
             flex: 1, minWidth: 0, padding: "13px 16px", borderRadius: 14,
-            border: "1px solid rgba(124,58,237,0.25)", background: "rgba(255,255,255,0.9)",
-            fontSize: 20, fontWeight: 700, letterSpacing: 4, color: "#1e0f3c",
+            border: "1px solid rgba(217,86,127,0.3)", background: "rgba(255,255,255,0.9)",
+            fontSize: 20, fontWeight: 700, letterSpacing: 4, color: "#2b2540",
             textAlign: "center", outline: "none",
           }}
         />
@@ -180,14 +180,14 @@ function InviteCode({ invite, onRegenerate, regenerating }) {
   return (
     <div>
       <div style={{
-        background: "rgba(124,58,237,0.07)", border: "1px dashed rgba(124,58,237,0.35)",
+        background: "#fde7ee", border: "1px dashed rgba(232,100,143,0.5)",
         borderRadius: 18, padding: "16px 18px", textAlign: "center",
       }}>
-        <div style={{ fontSize: 13, fontWeight: 650, color: "#6d28d9", letterSpacing: 0.4 }}>
+        <div style={{ fontSize: 13, fontWeight: 650, color: "#d9567f", letterSpacing: 0.4 }}>
           {t.family.codeLabel}
         </div>
         <div style={{
-          fontSize: 34, fontWeight: 800, color: "#1e0f3c", letterSpacing: 6,
+          fontSize: 34, fontWeight: 800, color: "#2b2540", letterSpacing: 6,
           margin: "6px 0 4px", fontVariantNumeric: "tabular-nums",
         }}>
           {formatCode(invite.code)}
@@ -256,7 +256,7 @@ function OwnerView({ state, reload }) {
   return (
     <div style={card}>
       <div style={cardTitle}>
-        <UsersThree size={22} weight="duotone" color="#7C3AED" /> {t.family.title}
+        <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
       </div>
       <div style={cardSub}>{t.family.sub}</div>
 
@@ -271,22 +271,22 @@ function OwnerView({ state, reload }) {
 
       {members.length > 0 && (
         <div style={{ marginTop: 18 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: "#6d28d9", marginBottom: 8 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 700, color: "#d9567f", marginBottom: 8 }}>
             {t.family.members}
           </div>
           {members.map(m => (
             <div key={m.uid} style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
-              gap: 10, padding: "10px 0", borderTop: "1px solid rgba(124,58,237,0.12)",
+              gap: 10, padding: "10px 0", borderTop: "1px solid #efe4da",
             }}>
-              <span style={{ fontSize: 15.5, color: "#1e0f3c", fontWeight: 600, overflowWrap: "anywhere" }}>
+              <span style={{ fontSize: 15.5, color: "#2b2540", fontWeight: 600, overflowWrap: "anywhere" }}>
                 {m.name || t.family.partner}
               </span>
               <button
                 onClick={() => kick(m)}
                 disabled={busy}
                 style={{
-                  ...linkBtn, color: "#b91c1c", textDecoration: "none",
+                  ...linkBtn, color: "#a53a5f", textDecoration: "none",
                   display: "flex", alignItems: "center", gap: 5, flexShrink: 0,
                   ...(busy ? disabled : null),
                 }}
@@ -301,7 +301,7 @@ function OwnerView({ state, reload }) {
       {/* An owner with nobody sharing yet can still join their partner's family
           instead — whoever started logging first does not have to be the owner. */}
       {members.length === 0 && (
-        <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid rgba(124,58,237,0.12)" }}>
+        <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid #efe4da" }}>
           {showJoin
             ? <JoinCodeBox />
             : <button onClick={() => setShowJoin(true)} style={linkBtn}>{t.family.haveCode}</button>}
@@ -340,7 +340,7 @@ function MemberView({ state }) {
   return (
     <div style={card}>
       <div style={cardTitle}>
-        <UsersThree size={22} weight="duotone" color="#7C3AED" /> {t.family.title}
+        <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
       </div>
       <div style={cardSub}>{t.family.memberOf(who)}</div>
       <button
@@ -348,7 +348,7 @@ function MemberView({ state }) {
         disabled={busy}
         style={{
           ...ghostBtn, width: "100%", flex: "none", padding: "13px 16px",
-          color: "#b91c1c", borderColor: "rgba(185,28,28,0.25)", ...(busy ? disabled : null),
+          color: "#a53a5f", borderColor: "rgba(165,58,95,0.3)", ...(busy ? disabled : null),
         }}
       >
         <SignOut size={17} weight="bold" /> {t.family.leave}
@@ -381,7 +381,7 @@ export default function FamilyCard() {
     return (
       <div style={card}>
         <div style={cardTitle}>
-          <UsersThree size={22} weight="duotone" color="#7C3AED" /> {t.family.title}
+          <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
         </div>
         <div style={cardSub}>{t.family.loadFailed}</div>
         <button onClick={() => { setFailed(false); load(); }} style={{ ...ghostBtn, width: "100%", flex: "none" }}>
@@ -395,7 +395,7 @@ export default function FamilyCard() {
     return (
       <div style={card}>
         <div style={cardTitle}>
-          <UsersThree size={22} weight="duotone" color="#7C3AED" /> {t.family.title}
+          <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
         </div>
         <div style={{ ...cardSub, marginBottom: 0 }}>{t.family.loading}</div>
       </div>

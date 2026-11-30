@@ -9,7 +9,7 @@ import { db } from "../firebase";
 import KidAvatar, { AVATAR_KEYS } from "../components/KidAvatar";
 import { useLanguage } from "../hooks/useLanguage";
 
-const BG = "linear-gradient(160deg, #f8f0ff 0%, #eef2ff 50%, #fdf4ff 100%)";
+const BG = "transparent";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -32,7 +32,7 @@ const css = `
   .cr-log-row {
     display: flex; align-items: center; gap: 14px;
     padding: 14px 0;
-    border-bottom: 1px solid rgba(139,92,246,0.07);
+    border-bottom: 1px solid rgba(140,134,230,0.07);
     animation: fadeUp 0.4s ease both;
   }
 
@@ -44,7 +44,7 @@ const css = `
     font-family: 'DM Sans', sans-serif;
     transition: all 0.2s; text-align: center;
     backdrop-filter: blur(10px);
-    box-shadow: 0 2px 8px rgba(139,92,246,0.06);
+    box-shadow: 0 2px 8px rgba(140,134,230,0.06);
   }
 
   .cr-input {
@@ -53,14 +53,14 @@ const css = `
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255,255,255,0.95);
     border-radius: 14px; padding: 14px 16px;
-    color: #1e0f3c; font-size: 16px; outline: none;
+    color: #2b2540; font-size: 16px; outline: none;
     font-family: 'DM Sans', sans-serif; box-sizing: border-box;
     transition: border-color 0.2s, box-shadow 0.2s;
-    box-shadow: 0 2px 10px rgba(139,92,246,0.06);
+    box-shadow: 0 2px 10px rgba(140,134,230,0.06);
   }
   .cr-input:focus {
-    border-color: var(--accent-color, rgba(124,58,237,0.4));
-    box-shadow: 0 0 0 3px var(--accent-glow, rgba(124,58,237,0.08));
+    border-color: var(--accent-color, rgba(217,86,127,0.4));
+    box-shadow: 0 0 0 3px var(--accent-glow, rgba(217,86,127,0.08));
   }
   .cr-input::placeholder { color: #8b7fc0; }
 `;
@@ -152,16 +152,16 @@ export default function ChildRoomScreen() {
       <style>{css}</style>
       <div style={{
         width: 32, height: 32, borderRadius: "50%",
-        border: "2px solid rgba(124,58,237,0.15)", borderTopColor: "#7C3AED",
+        border: "2px solid rgba(217,86,127,0.15)", borderTopColor: "#D9567F",
         animation: "spin 0.8s linear infinite",
       }} />
-      <div style={{ color: "#6b5a9e", fontSize: 15, fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ color: "#6f6786", fontSize: 15, fontFamily: "'DM Sans', sans-serif" }}>
         {t.childRoom.loading}
       </div>
     </div>
   );
 
-  const accentColor = child.color || "#7C3AED";
+  const accentColor = child.color || "#D9567F";
   const totalSpent = child.totalSpent || 0;
   const ageNow = child.birthYear
     ? Math.max(0, new Date().getFullYear() - Number(child.birthYear))
@@ -193,7 +193,7 @@ export default function ChildRoomScreen() {
       minHeight: "100vh",
       background: BG,
       fontFamily: "'DM Sans', sans-serif",
-      color: "#1e0f3c", paddingBottom: 90,
+      color: "#2b2540", paddingBottom: 90,
       position: "relative", zIndex: 1,
     }}>
       <style>{css}</style>
@@ -207,11 +207,10 @@ export default function ChildRoomScreen() {
       {/* Header */}
       <div style={{ padding: "24px 20px 16px", display: "flex", alignItems: "center", gap: 12 }}>
         <button onClick={() => navigate("/kids")} style={{
-          background: "rgba(255,255,255,0.75)", backdropFilter: "blur(16px)",
           border: "1px solid rgba(255,255,255,0.95)",
           borderRadius: 12, padding: "10px 16px", color: "#7c6faa",
           cursor: "pointer", fontSize: 14, fontFamily: "'DM Sans', sans-serif",
-          boxShadow: "0 4px 12px rgba(139,92,246,0.1)",
+          boxShadow: "0 4px 12px rgba(140,134,230,0.1)",
         }}>
           {t.childRoom.back}
         </button>
@@ -229,7 +228,7 @@ export default function ChildRoomScreen() {
               updateDoc(doc(db, "users", uid, "children", id), { emoji: next });
             }}
             style={{ border: "none", background: "none", padding: 0, cursor: "pointer", flexShrink: 0 }}>
-            <KidAvatar emoji={child.emoji} size={84} color={accentColor} />
+            <KidAvatar emoji={child.emoji} name={child.name} size={84} color={accentColor} />
           </button>
           <div>
             <h1 style={{
@@ -237,7 +236,7 @@ export default function ChildRoomScreen() {
               fontSize: 34, fontWeight: 400, lineHeight: 1.1, letterSpacing: 0,
               color: accentColor,
             }}>{child.name}</h1>
-            <div style={{ color: "#6b5a9e", fontSize: 15, marginTop: 6 }}>
+            <div style={{ color: "#6f6786", fontSize: 15, marginTop: 6 }}>
               {t.childRoom.ageAt(ageNow)}
             </div>
           </div>
@@ -249,26 +248,24 @@ export default function ChildRoomScreen() {
             {
               label: t.childRoom.lastOneOnOne,
               value: daysSinceOneOnOne === null ? "–" : t.childRoom.daysAgoShort(daysSinceOneOnOne),
-              color: daysSinceOneOnOne === null || daysSinceOneOnOne > 7 ? "#DB2777" : accentColor,
+              color: daysSinceOneOnOne === null || daysSinceOneOnOne > 7 ? "#C94A74" : accentColor,
             },
             { label: t.childRoom.monthTogether, value: t.childRoom.hoursShort(Math.round(monthHours * 10) / 10), color: accentColor },
-            { label: t.childRoom.totalSpent, value: t.money(totalSpent), color: "#6b5a9e", small: true },
+            { label: t.childRoom.totalSpent, value: t.money(totalSpent), color: "#6f6786", small: true },
           ].map((s, i) => (
             <div key={i} style={{
               background: "rgba(255,255,255,0.72)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
               border: "1px solid rgba(255,255,255,0.95)",
               borderRadius: 20, padding: "16px 10px", textAlign: "center",
               animation: `popIn 0.4s ${i * 0.08}s ease both`,
-              boxShadow: "0 4px 20px rgba(139,92,246,0.08), inset 0 1px 0 rgba(255,255,255,1)",
+              boxShadow: "0 4px 20px rgba(140,134,230,0.08), inset 0 1px 0 rgba(255,255,255,1)",
             }}>
               <div style={{
                 fontFamily: titleFont,
                 fontSize: s.small ? 18 : 26, fontWeight: 700, color: s.color,
                 lineHeight: 1,
               }}>{s.value}</div>
-              <div style={{ fontSize: 13, color: "#6b5a9e", marginTop: 6, letterSpacing: 1.5, textTransform: "uppercase" }}>
+              <div style={{ fontSize: 13, color: "#6f6786", marginTop: 6, letterSpacing: 1.5, textTransform: "uppercase" }}>
                 {s.label}
               </div>
             </div>
@@ -285,7 +282,6 @@ export default function ChildRoomScreen() {
               width: "100%", padding: "16px",
               borderRadius: 20, border: `1px solid ${accentColor}35`,
               background: `${accentColor}0c`,
-              backdropFilter: "blur(16px)",
               color: accentColor,
               fontSize: 16, fontWeight: 600, cursor: "pointer",
               fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
@@ -296,13 +292,11 @@ export default function ChildRoomScreen() {
           ) : (
             <div style={{
               background: "rgba(255,255,255,0.72)",
-              backdropFilter: "blur(28px)",
-              WebkitBackdropFilter: "blur(28px)",
               border: "1px solid rgba(255,255,255,0.95)",
               borderRadius: 24, padding: 20, animation: "fadeUp 0.3s ease both",
-              boxShadow: "0 12px 40px rgba(139,92,246,0.1), inset 0 1px 0 rgba(255,255,255,1)",
+              boxShadow: "0 12px 40px rgba(140,134,230,0.1), inset 0 1px 0 rgba(255,255,255,1)",
             }}>
-              <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 12 }}>
+              <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 12 }}>
                 {t.childRoom.typeLabel}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
@@ -313,8 +307,8 @@ export default function ChildRoomScreen() {
                       flex: "1 1 21%", minWidth: 64,
                       background: logType === m.key ? `${accentColor}14` : "rgba(255,255,255,0.65)",
                       borderColor: logType === m.key ? `${accentColor}44` : "rgba(255,255,255,0.95)",
-                      color: logType === m.key ? accentColor : "#6b5a9e",
-                      boxShadow: logType === m.key ? `0 4px 12px ${accentColor}18` : "0 2px 8px rgba(139,92,246,0.05)",
+                      color: logType === m.key ? accentColor : "#6f6786",
+                      boxShadow: logType === m.key ? `0 4px 12px ${accentColor}18` : "0 2px 8px rgba(140,134,230,0.05)",
                     }}>
                     <div style={{ fontSize: 20, marginBottom: 3 }}>{m.icon}</div>
                     {t.categories[m.key]}
@@ -322,7 +316,7 @@ export default function ChildRoomScreen() {
                 ))}
               </div>
 
-              <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
+              <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
                 {t.childRoom.descLabel}
               </div>
               <textarea className="cr-input"
@@ -331,7 +325,7 @@ export default function ChildRoomScreen() {
                 rows={2} style={{ resize: "none", lineHeight: 1.7, marginBottom: 12 }}
               />
 
-              <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
+              <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
                 {(logType === "time" || logType === "oneOnOne") ? t.photoLog.hoursLabel : t.childRoom.amountLabel}
               </div>
               {(logType === "time" || logType === "oneOnOne") ? (
@@ -351,7 +345,7 @@ export default function ChildRoomScreen() {
               {/* When */}
               <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>
                     {t.photoLog.whenLabel}
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
@@ -360,7 +354,7 @@ export default function ChildRoomScreen() {
                         flex: 1, padding: "11px 4px", borderRadius: 12, cursor: "pointer",
                         border: `1px solid ${dateMode === mode ? accentColor + "55" : "rgba(255,255,255,0.95)"}`,
                         background: dateMode === mode ? `${accentColor}14` : "rgba(255,255,255,0.7)",
-                        color: dateMode === mode ? accentColor : "#6b5a9e",
+                        color: dateMode === mode ? accentColor : "#6f6786",
                         fontSize: 14, fontWeight: 600, fontFamily: "'DM Sans', sans-serif",
                       }}>{lbl}</button>
                     ))}
@@ -379,14 +373,14 @@ export default function ChildRoomScreen() {
                 <button onClick={() => { setShowForm(false); setDesc(""); setAmount(""); setHours(""); setDateMode("today"); setCustomDate(""); }} style={{
                   flex: 1, padding: "13px", borderRadius: 14,
                   background: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.95)",
-                  color: "#6b5a9e", cursor: "pointer", fontSize: 14,
+                  color: "#6f6786", cursor: "pointer", fontSize: 14,
                   fontFamily: "'DM Sans', sans-serif",
-                  boxShadow: "0 2px 8px rgba(139,92,246,0.06)",
+                  boxShadow: "0 2px 8px rgba(140,134,230,0.06)",
                 }}>✕</button>
                 <button onClick={handleSave} disabled={saving || !desc.trim()} style={{
                   flex: 3, padding: "13px", borderRadius: 14, border: "none",
                   background: saving || !desc.trim()
-                    ? "rgba(139,92,246,0.08)"
+                    ? "rgba(140,134,230,0.08)"
                     : `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
                   color: saving || !desc.trim() ? "#c4b8e0" : "#fff",
                   fontWeight: 700, fontSize: 15,
@@ -402,7 +396,7 @@ export default function ChildRoomScreen() {
         </div>
 
         {/* Logs list */}
-        <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6b5a9e", fontWeight: 700, textTransform: "uppercase", marginBottom: 12 }}>
+        <div style={{ fontSize: 13, letterSpacing: 2.5, color: "#6f6786", fontWeight: 700, textTransform: "uppercase", marginBottom: 12 }}>
           {t.childRoom.recentLogs}
         </div>
 
@@ -410,26 +404,23 @@ export default function ChildRoomScreen() {
           <div style={{
             textAlign: "center", padding: "48px 20px",
             background: "rgba(255,255,255,0.65)",
-            backdropFilter: "blur(20px)",
             border: "1px solid rgba(255,255,255,0.95)",
             borderRadius: 24, animation: "fadeUp 0.5s ease both",
-            boxShadow: "0 4px 20px rgba(139,92,246,0.07)",
+            boxShadow: "0 4px 20px rgba(140,134,230,0.07)",
           }}>
             <div style={{ marginBottom: 14, display: "flex", justifyContent: "center" }}>
               <img src={`${process.env.PUBLIC_URL || ""}/img/empty/logs.webp`} alt="" width={140} height={140}
                 style={{ width: 140, height: 140, borderRadius: "50%", objectFit: "cover", boxShadow: "0 8px 30px rgba(255,61,146,0.15)" }} />
             </div>
-            <div style={{ fontSize: 18, color: "#6b5b9e", marginBottom: 8 }}>{t.childRoom.noLogs}</div>
-            <div style={{ fontSize: 14, color: "#6b5a9e" }}>{t.childRoom.noLogsHint}</div>
+            <div style={{ fontSize: 18, color: "#6f6786", marginBottom: 8 }}>{t.childRoom.noLogs}</div>
+            <div style={{ fontSize: 14, color: "#6f6786" }}>{t.childRoom.noLogsHint}</div>
           </div>
         ) : (
           <div style={{
             background: "rgba(255,255,255,0.72)",
-            backdropFilter: "blur(24px)",
-            WebkitBackdropFilter: "blur(24px)",
             border: "1px solid rgba(255,255,255,0.95)",
             borderRadius: 24, padding: "6px 18px",
-            boxShadow: "0 8px 32px rgba(139,92,246,0.09), inset 0 1px 0 rgba(255,255,255,1)",
+            boxShadow: "0 8px 32px rgba(140,134,230,0.09), inset 0 1px 0 rgba(255,255,255,1)",
           }}>
             {logs.slice(0, 2).map((log, i) => {
               const cat = catOf(log);
@@ -439,15 +430,14 @@ export default function ChildRoomScreen() {
                   style={{ animationDelay: `${i * 0.04}s`, alignItems: "stretch" }}>
                   <div style={{
                     width: 40, height: 40, borderRadius: 13, flexShrink: 0,
-                    background: "rgba(139,92,246,0.08)",
-                    backdropFilter: "blur(10px)",
+                    background: "rgba(140,134,230,0.08)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 18,
-                    boxShadow: "0 2px 10px rgba(139,92,246,0.08)",
+                    boxShadow: "0 2px 10px rgba(140,134,230,0.08)",
                   }}>{meta.icon}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, color: "#1e0f3c", fontWeight: 500 }}>{log.desc}</div>
-                    <div style={{ fontSize: 15, color: "#6b5a9e", marginTop: 3 }}>
+                    <div style={{ fontSize: 15, color: "#2b2540", fontWeight: 500 }}>{log.desc}</div>
+                    <div style={{ fontSize: 15, color: "#6f6786", marginTop: 3 }}>
                       {t.categories[cat] || t.logTypes[log.type] || ""}
                       {log.age ? ` · ${t.childRoom.ageAt(log.age)}` : ""}
                       {log.createdAt ? ` · ${formatDate(log.createdAt)}` : ""}
@@ -463,14 +453,14 @@ export default function ChildRoomScreen() {
                         {t.money(log.amount)}
                       </div>
                     ) : log.hours > 0 ? (
-                      <div style={{ fontSize: 15, fontWeight: 700, color: "#6366F1", fontFamily: titleFont }}>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: "#7F7AE0", fontFamily: titleFont }}>
                         {t.photoLog.hoursDisplay(log.hours)}
                       </div>
                     ) : <div />}
                     <button onClick={() => navigate(`/child/${id}/log/${log.id}`)} style={{
                       flexShrink: 0, padding: "7px 12px", borderRadius: 12, whiteSpace: "nowrap",
-                      border: "1px solid rgba(124,58,237,0.25)", background: "rgba(124,58,237,0.07)",
-                      color: "#7C3AED", fontSize: 13, fontWeight: 600, cursor: "pointer",
+                      border: "1px solid rgba(217,86,127,0.25)", background: "rgba(217,86,127,0.07)",
+                      color: "#D9567F", fontSize: 13, fontWeight: 600, cursor: "pointer",
                       fontFamily: "'DM Sans', sans-serif",
                     }}>
                       ✏️ {t.logEdit.edit}

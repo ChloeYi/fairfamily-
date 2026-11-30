@@ -6,7 +6,7 @@ import { db } from "../firebase";
 import { useLanguage } from "../hooks/useLanguage";
 import { Clock, CurrencyDollar, Gift, GraduationCap, UsersThree, Heart, Sparkle, Heartbeat, ArrowLeft, Trash } from "@phosphor-icons/react";
 
-const BG = "linear-gradient(160deg, #f8f0ff 0%, #eef2ff 50%, #fdf4ff 100%)";
+const BG = "transparent";
 
 // Same 8 categories as the Log screen and fairness radar.
 const CATEGORIES = [
@@ -18,12 +18,11 @@ const CATEGORIES = [
 const CATEGORY_KEYS = CATEGORIES.map(c => c.key);
 const LEGACY = { gift: "gifts", experience: "experiences", milestone: "experiences", note: "experiences" };
 
-const label = { fontSize: 13, letterSpacing: 2, textTransform: "uppercase", color: "#6b5a9e", fontWeight: 700, marginBottom: 10, fontFamily: "'DM Sans', sans-serif" };
+const label = { fontSize: 13, letterSpacing: 2, textTransform: "uppercase", color: "#6f6786", fontWeight: 700, marginBottom: 10, fontFamily: "'DM Sans', sans-serif" };
 const input = {
-  width: "100%", background: "rgba(255,255,255,0.8)", backdropFilter: "blur(16px)",
   border: "1px solid rgba(255,255,255,0.95)", borderRadius: 14, padding: "14px 16px",
-  color: "#1e0f3c", fontSize: 16, outline: "none", fontFamily: "'DM Sans', sans-serif",
-  boxSizing: "border-box", boxShadow: "0 2px 10px rgba(139,92,246,0.06)",
+  color: "#2b2540", fontSize: 16, outline: "none", fontFamily: "'DM Sans', sans-serif",
+  boxSizing: "border-box", boxShadow: "0 2px 10px rgba(140,134,230,0.06)",
 };
 
 export default function LogEditScreen() {
@@ -97,34 +96,33 @@ export default function LogEditScreen() {
 
   const iconBtn = {
     width: 44, height: 44, borderRadius: 14, cursor: "pointer",
-    background: "rgba(255,255,255,0.75)", backdropFilter: "blur(16px)",
     border: "1px solid rgba(255,255,255,0.95)",
     display: "flex", alignItems: "center", justifyContent: "center",
-    boxShadow: "0 4px 16px rgba(139,92,246,0.12)",
+    boxShadow: "0 4px 16px rgba(140,134,230,0.12)",
   };
 
   return (
     <div style={{
       minHeight: "100vh", background: BG, fontFamily: "'DM Sans', sans-serif",
-      color: "#1e0f3c", paddingBottom: 40,
+      color: "#2b2540", paddingBottom: 40,
     }}>
       <div style={{ padding: "72px 20px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <button onClick={() => navigate(-1)} style={iconBtn} aria-label="back">
           <ArrowLeft size={20} color="#7c6faa" weight="bold" />
         </button>
-        <h1 style={{ fontFamily: titleFont, fontSize: 26, fontWeight: 400, color: "#1e0f3c" }}>
+        <h1 style={{ fontFamily: titleFont, fontSize: 26, fontWeight: 400, color: "#2b2540" }}>
           {t.logEdit.title}
         </h1>
-        <button onClick={handleDelete} style={{ ...iconBtn, background: "rgba(236,72,153,0.1)", border: "1px solid rgba(236,72,153,0.3)" }} aria-label="delete">
-          <Trash size={20} color="#EC4899" weight="bold" />
+        <button onClick={handleDelete} style={{ ...iconBtn, background: "rgba(232,100,143,0.1)", border: "1px solid rgba(232,100,143,0.3)" }} aria-label="delete">
+          <Trash size={20} color="#E8648F" weight="bold" />
         </button>
       </div>
 
       <div style={{ padding: "0 20px" }}>
         {loading ? (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#6b5a9e" }}>···</div>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "#6f6786" }}>···</div>
         ) : notFound ? (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#6b5a9e", fontSize: 15 }}>{t.logEdit.notFound}</div>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "#6f6786", fontSize: 15 }}>{t.logEdit.notFound}</div>
         ) : (
           <>
             {/* Category */}
@@ -135,14 +133,14 @@ export default function LogEditScreen() {
                 return (
                   <button key={key} onClick={() => setCategory(key)} style={{
                     padding: "10px 2px", borderRadius: 14,
-                    border: active ? "1px solid rgba(124,58,237,0.35)" : "1px solid rgba(255,255,255,0.95)",
-                    background: active ? "rgba(124,58,237,0.1)" : "rgba(255,255,255,0.65)",
-                    color: active ? "#7C3AED" : "#9b8ec4", cursor: "pointer",
+                    border: active ? "1px solid rgba(217,86,127,0.35)" : "1px solid rgba(255,255,255,0.95)",
+                    background: active ? "rgba(217,86,127,0.1)" : "rgba(255,255,255,0.65)",
+                    color: active ? "#D9567F" : "#9b8ec4", cursor: "pointer",
                     fontSize: 13, fontWeight: 600, lineHeight: 1.15,
                     display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                     fontFamily: "'DM Sans', sans-serif",
                   }}>
-                    <Icon size={22} weight="duotone" color={active ? "#7C3AED" : "#9b8ec4"} />
+                    <Icon size={22} weight="duotone" color={active ? "#D9567F" : "#9b8ec4"} />
                     {t.categories[key]}
                   </button>
                 );
@@ -186,10 +184,10 @@ export default function LogEditScreen() {
 
             <button onClick={handleSave} disabled={saving} style={{
               width: "100%", padding: "17px", borderRadius: 20, border: "none",
-              background: saved ? "linear-gradient(135deg, #10B981, #06B6D4)" : "linear-gradient(135deg, #7C3AED, #EC4899)",
+              background: saved ? "linear-gradient(135deg, #10B981, #06B6D4)" : "linear-gradient(135deg, #D9567F, #E8648F)",
               color: "#fff", fontSize: 17, fontWeight: 700, cursor: saving ? "default" : "pointer",
               fontFamily: "'DM Sans', sans-serif", opacity: saving && !saved ? 0.6 : 1,
-              boxShadow: "0 6px 28px rgba(124,58,237,0.35)",
+              boxShadow: "0 6px 28px rgba(217,86,127,0.35)",
             }}>
               {saved ? t.photoLog.saved : t.photoLog.save}
             </button>

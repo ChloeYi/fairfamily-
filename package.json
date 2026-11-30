@@ -9,6 +9,7 @@
     "@capacitor/camera": "^8.2.0",
     "@capacitor/cli": "^8.3.4",
     "@capacitor/core": "^8.3.4",
+    "@capacitor/local-notifications": "^8.3.1",
     "@flaticon/flaticon-uicons": "^3.3.1",
     "@fontsource/climate-crisis": "^5.2.12",
     "@phosphor-icons/react": "^2.1.10",
