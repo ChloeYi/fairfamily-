@@ -835,7 +835,7 @@ export default function PhotoLogScreen() {
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                   padding: "10px 2px", fontSize: 13, lineHeight: 1.15,
                 }}>
-                <CuteIcon name={`cat-${key.toLowerCase()}`} size={30} dim={!isActive} />
+                <CuteIcon name={`cat-${key.toLowerCase()}`} size={30} />
                 {t.categories[key]}
               </button>
             );

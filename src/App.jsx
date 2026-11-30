@@ -83,7 +83,7 @@ const css = `
 const NAV_ICON = { dashboard: "tab-family", kids: "tab-kids", log: "tab-records", ai: "tab-coach" };
 
 function NavIcon({ tab, active }) {
-  return <CuteIcon name={NAV_ICON[tab.id]} size={30} dim={!active} />;
+  return <CuteIcon name={NAV_ICON[tab.id]} size={30} />;
 }
 
 function LangToggle() {
