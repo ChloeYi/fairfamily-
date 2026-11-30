@@ -1,8 +1,9 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect, useMemo } from "react";
 import { claude as client, DailyLimitError, textOf } from "../lib/claude";
 import LimitModal from "../components/LimitModal";
 import { collection, onSnapshot } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
 import { useLanguage } from "../hooks/useLanguage";
 import { Command, UsersThree, Robot } from "@phosphor-icons/react";
 
@@ -120,7 +121,7 @@ export default function AIAdviceScreen() {
   const [limitHit, setLimitHit] = useState(null); // { limit } when the free daily AI limit is used up
 
   useEffect(() => {
-    const uid = auth.currentUser?.uid;
+    const uid = getDataUid();
     if (!uid) return;
     return onSnapshot(collection(db, "users", uid, "children"), snap => {
       const kids = snap.docs.map(d => ({ id: d.id, ...d.data() }));

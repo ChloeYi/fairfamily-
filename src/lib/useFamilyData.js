@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
+import { getDataUid } from "./family";
 
 export const CATS = ["time", "money", "gifts", "school", "oneOnOne", "emotional", "experiences", "health"];
 const LEGACY = { gift: "gifts", experience: "experiences", milestone: "experiences", note: "experiences" };
@@ -17,7 +18,7 @@ export default function useFamilyData() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const uid = auth.currentUser?.uid;
+    const uid = getDataUid();
     if (!uid) { setLoading(false); return; }
     return onSnapshot(collection(db, "users", uid, "children"), (snap) => {
       const kids = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -29,7 +30,7 @@ export default function useFamilyData() {
 
   const idsKey = rawChildren.map((c) => c.id).sort().join(",");
   useEffect(() => {
-    const uid = auth.currentUser?.uid;
+    const uid = getDataUid();
     if (!uid || !idsKey) return;
     const unsubs = idsKey.split(",").filter(Boolean).map((cid) =>
       onSnapshot(collection(db, "users", uid, "children", cid, "logs"), (snap) => {

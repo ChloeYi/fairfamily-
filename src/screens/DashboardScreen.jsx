@@ -1,3 +1,4 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { RadarChart, Radar, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip } from "recharts";
@@ -168,7 +169,7 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const uid = auth.currentUser?.uid;
+    const uid = getDataUid();
     if (!uid) return;
     return onSnapshot(collection(db, "users", uid, "children"), snap => {
       const kids = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -180,7 +181,7 @@ export default function DashboardScreen() {
 
   const childIdsKey = rawChildren.map(c => c.id).sort().join(",");
   useEffect(() => {
-    const uid = auth.currentUser?.uid;
+    const uid = getDataUid();
     if (!uid || !childIdsKey) return;
     const ids = childIdsKey.split(",").filter(Boolean);
     const unsubs = ids.map(cid =>

@@ -1,7 +1,8 @@
+import { getDataUid } from "../lib/family";
 import { useState, useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
 import { Clock, CurrencyDollar, Gift, GraduationCap, UsersThree, Heart, Sparkle, Heartbeat } from "@phosphor-icons/react";
 import { useLanguage } from "../hooks/useLanguage";
 
@@ -110,7 +111,7 @@ export default function LifeLineGraph() {
   // the axis fills full width while dots/text keep a fixed px size.
   const wrapRef = useRef(null);
   const [vw, setVw] = useState(DEFAULT_W);
-  const uid = auth.currentUser?.uid;
+  const uid = getDataUid();
 
   useEffect(() => {
     const el = wrapRef.current;

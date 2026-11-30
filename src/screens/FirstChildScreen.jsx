@@ -2,6 +2,8 @@ import { useState } from "react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import { useLanguage } from "../hooks/useLanguage";
+import { getDataUid } from "../lib/family";
+import { JoinCodeBox } from "../components/FamilyCard";
 
 // The only "onboarding" left: two fields, ten seconds. Everything else
 // (more children, photos, categories) happens later from the home screen.
@@ -9,6 +11,7 @@ const FIRST_COLOR = "#E8648F";
 
 export default function FirstChildScreen({ onDone }) {
   const { t, titleFont } = useLanguage();
+  const [showJoin, setShowJoin] = useState(false);
   const s = t.start;
   const thisYear = new Date().getFullYear();
   const [name, setName] = useState("");
@@ -27,7 +30,7 @@ export default function FirstChildScreen({ onDone }) {
     if (!user) return;
     setError(""); setSaving(true);
     try {
-      await addDoc(collection(db, "users", user.uid, "children"), {
+      await addDoc(collection(db, "users", getDataUid(), "children"), {
         name: cleanName,
         age: Math.max(0, thisYear - y),
         birthYear: y,
@@ -104,6 +107,21 @@ export default function FirstChildScreen({ onDone }) {
         }}>
           {saving ? s.saving : s.next}
         </button>
+
+        {/* 공동육아: 배우자에게 초대 코드를 받았다면 아이 입력 없이 바로 참여 */}
+        <div style={{ marginTop: 24, textAlign: "center" }}>
+          {showJoin ? (
+            <JoinCodeBox />
+          ) : (
+            <button onClick={() => setShowJoin(true)} style={{
+              background: "none", border: "none", cursor: "pointer", color: "#d9567f",
+              fontSize: 15, fontWeight: 600, textDecoration: "underline",
+              fontFamily: "'DM Sans','Nanum Gothic',sans-serif",
+            }}>
+              {t.family.haveCode}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

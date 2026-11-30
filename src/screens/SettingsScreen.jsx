@@ -10,6 +10,7 @@ import { Capacitor } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 import { auth, db, googleProvider } from "../firebase";
 import { useLanguage } from "../hooks/useLanguage";
+import FamilyCard from "../components/FamilyCard";
 import { ArrowLeft, Clock, CurrencyDollar, Gift, GraduationCap, UsersThree, Heart, Sparkle, Heartbeat, Trash, BookOpen, Lightbulb, UserMinus } from "@phosphor-icons/react";
 
 const BG = "transparent";
@@ -172,6 +173,9 @@ export default function SettingsScreen() {
             {remMsg && <div style={{ fontSize: 13, color: "#a53a5f", marginTop: 10 }}>{remMsg}</div>}
           </div>
         )}
+
+        {/* Co-parenting: share one family record with your partner */}
+        <FamilyCard />
 
         {/* About */}
         <div style={card}>

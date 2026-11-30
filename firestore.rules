@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// FairFamily Firestore 보안 규칙
+//
+// 공동육아(co-parenting): 배우자와 하나의 가족 기록을 함께 씁니다.
+// 데이터는 항상 소유자(owner) uid 아래에 있고, 참여자는 자기 user 문서의
+// dataUid 가 소유자를 가리킵니다. 그래서 "본인 uid 만" 이 아니라
+// "본인이거나, 내가 참여한 가족의 소유자" 로 허용해야 합니다.
+//
+// 이 파일은 기록용입니다. 실제 적용은 Firebase 콘솔
+// (Firestore → 규칙 → 게시) 또는 `firebase deploy --only firestore:rules` 로 합니다.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    // 내가 참여한 가족의 소유자 uid. 참여하지 않았으면 내 uid.
+    // get() 이 읽는 건 요청자 본인 문서뿐이라 남의 정보가 새지 않습니다.
+    function ownerUid() {
+      return exists(/databases/$(database)/documents/users/$(me()))
+        ? get(/databases/$(database)/documents/users/$(me())).data.get('dataUid', me())
+        : me();
+    }
+
+    // 이 uid 의 가족 기록을 내가 봐도 되는가.
+    function canUse(userId) {
+      return request.auth != null && (me() == userId || ownerUid() == userId);
+    }
+
+    // dataUid 와 joinedFamilyAt 은 서버(api/family.js)만 바꿉니다.
+    // 클라이언트가 직접 쓸 수 있으면 초대 코드를 건너뛰고 아무 가족에나
+    // 들어갈 수 있으므로, 이 두 필드를 건드리는 쓰기는 전부 막습니다.
+    // 서비스 계정으로 도는 서버는 보안 규칙을 거치지 않으므로 영향 없습니다.
+    function familyFieldsUntouched() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(['dataUid', 'joinedFamilyAt']);
+    }
+
+    // ---- 프로필 문서: 같은 가족이면 읽을 수 있지만, 고치는 건 본인만 ----
+    match /users/{userId} {
+      allow read:   if canUse(userId);
+      allow create: if request.auth != null && me() == userId
+                    && !request.resource.data.keys().hasAny(['dataUid', 'joinedFamilyAt']);
+      allow update: if request.auth != null && me() == userId && familyFieldsUntouched();
+      allow delete: if request.auth != null && me() == userId;
+    }
+
+    // ---- 아이와 기록: 가족이 함께 읽고 씁니다 ----
+    match /users/{userId}/children/{document=**} {
+      allow read, write: if canUse(userId);
+    }
+
+    // ---- 그 밖의 개인 데이터는 본인만 ----
+    match /users/{userId}/meta/{document=**} {
+      allow read, write: if request.auth != null && me() == userId;
+    }
+
+    match /users/{userId}/feedback/{document=**} {
+      allow read, write: if request.auth != null && me() == userId;
+    }
+
+    // familyInvites/{code} 와 familyJoinAttempts/{uid} 에는 일부러 규칙을
+    // 두지 않습니다. 규칙이 없으면 클라이언트는 아예 접근할 수 없고,
+    // 서비스 계정으로 도는 api/family.js 만 읽고 쓸 수 있습니다.
+    // 초대 코드를 미리 긁어가거나 횟수 제한을 스스로 초기화하는 걸 막습니다.
+  }
+}
