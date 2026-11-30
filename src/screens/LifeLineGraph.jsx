@@ -102,10 +102,10 @@ const getY = (event) => {
   return 0.26;
 };
 
-export default function LifeLineGraph() {
+export default function LifeLineGraph({ sample = null }) {
   const { t } = useLanguage();
-  const [children, setChildren] = useState([]);
-  const [activeChild, setActiveChild] = useState(null);
+  const [children, setChildren] = useState(sample ? sample.children : []);
+  const [activeChild, setActiveChild] = useState(sample ? sample.children[0]?.id : null);
   const [tooltip, setTooltip] = useState(null);
   // Measure the real pixel width so the SVG viewBox == container px:
   // the axis fills full width while dots/text keep a fixed px size.
@@ -143,6 +143,7 @@ export default function LifeLineGraph() {
   };
 
   useEffect(() => {
+    if (sample) return;            // 예시 모드: Firestore를 보지 않는다
     if (!uid) return;
     return onSnapshot(collection(db, "users", uid, "children"), snap => {
       const kids = snap.docs.map(d => ({ id: d.id, ...d.data(), events: [] }));
@@ -168,7 +169,7 @@ export default function LifeLineGraph() {
         );
       });
     });
-  }, [uid]);
+  }, [uid, sample]);
 
   const child = children.find(c => c.id === activeChild);
 

@@ -93,19 +93,33 @@ export default function WatercolorRadar({ axes, series, size = 320, faded = fals
         const y = cy + Math.sin(angle(i)) * lr;
         const c = Math.cos(angle(i));
         const anchor = Math.abs(c) < 0.3 ? "middle" : c > 0 ? "start" : "end";
+        const ic = size * 0.075;                 // category icon size
+        // icon sits just outside the label, away from the chart
+        const ix = anchor === "middle" ? x - ic / 2
+                 : anchor === "start" ? x
+                 : x - ic;
+        const iy = y - ic - size * 0.012;        // icon above, label below
         return (
-          <text
-            key={a.key}
-            x={x}
-            y={y}
-            textAnchor={anchor}
-            dominantBaseline="middle"
-            fontSize={size * 0.045}
-            fill="#6f6786"
-            style={{ fontFamily: "'DM Sans','Nanum Gothic',sans-serif" }}
-          >
-            {a.label}
-          </text>
+          <g key={a.key}>
+            <image
+              href={`${process.env.PUBLIC_URL || ""}/img/icons/cat-${a.key.toLowerCase()}.webp`}
+              x={ix} y={iy} width={ic} height={ic}
+              clipPath={`circle(${ic / 2}px at ${ic / 2}px ${ic / 2}px)`}
+              style={{ pointerEvents: "none" }}
+            />
+            <text
+              x={x}
+              y={y + size * 0.012}
+              textAnchor={anchor}
+              dominantBaseline="middle"
+              fontSize={size * 0.047}
+              fontWeight="700"
+              fill="#574e6e"
+              style={{ fontFamily: "'DM Sans','Nanum Gothic',sans-serif" }}
+            >
+              {a.label}
+            </text>
+          </g>
         );
       })}
     </svg>

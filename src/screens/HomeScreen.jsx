@@ -13,13 +13,10 @@ import WatercolorRadar from "../components/WatercolorRadar";
 import AgeCompareTable from "../components/AgeCompareTable";
 import CuteIcon from "../components/CuteIcon";
 import { fetchFamily } from "../lib/family";
+import { DEMO_CHILDREN, DEMO_LIFE } from "../lib/demoFamily";
 import LifeLineGraph from "./LifeLineGraph";
 import KidAvatar from "../components/KidAvatar";
 
-const SAMPLES = [
-  { time: 62, money: 48, gifts: 56, school: 70, oneOnOne: 40, emotional: 58, experiences: 52, health: 45 },
-  { time: 40, money: 60, gifts: 35, school: 50, oneOnOne: 72, emotional: 42, experiences: 66, health: 55 },
-];
 
 const hasBatchim = (s) => {
   const c = (s || "").trim().slice(-1).charCodeAt(0);
@@ -72,12 +69,15 @@ export default function HomeScreen() {
   }, [totalLogs]);
 
   const sample = totalLogs === 0;
+  // 예시 가족(서아 16, 이준 12): 기록이 하나도 없는 동안 모든 그래프를 채우고,
+  // 진짜 기록이 생기면 통째로 사라진다. 화면에는 반드시 "예시 데이터"로 표시.
+  const view = sample ? DEMO_CHILDREN : children;
   const axes = t.dashboard.radarCats;
 
-  const series = useMemo(() => children.map((c, i) => ({
+  const series = useMemo(() => view.map((c) => ({
     id: c.id, name: c.name, color: c.color,
-    values: sample ? SAMPLES[i % SAMPLES.length] : c.scores,
-  })), [children, sample]);
+    values: c.scores,
+  })), [view]);
 
   const insight = useMemo(() => {
     const none = { summary: sample ? h.summaryEmpty : "", suggestion: "", lowId: null };
@@ -169,9 +169,9 @@ export default function HomeScreen() {
       </div>
 
       {/* legend */}
-      {children.length > 0 && (
-        <div style={{ display: "flex", justifyContent: "center", gap: 18, margin: "2px 0 14px", fontSize: 14, color: "var(--ink-2)" }}>
-          {children.map((c) => (
+      {view.length > 0 && (
+        <div style={{ display: "flex", justifyContent: "center", gap: 18, margin: "2px 0 14px", fontSize: 14, color: "var(--ink-2)", opacity: sample ? 0.75 : 1 }}>
+          {view.map((c) => (
             <span key={c.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: c.color, fontWeight: 700 }}>
               <KidAvatar name={c.name} emoji={c.emoji} color={c.color} size={26} />{c.name}
             </span>
@@ -269,9 +269,11 @@ export default function HomeScreen() {
       </div>
 
       {/* detailed comparison, always visible — no tap needed */}
-      {!sample && children.length > 0 && (() => {
+      {view.length > 0 && (() => {
+        const children = view;   // shadow: demo family while sample
         return (
-          <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
+          <div style={{ ...card, marginTop: 14, padding: "18px 16px", position: "relative", opacity: sample ? 0.8 : 1 }}>
+            {sample && <SampleBadge label={h.sampleData} />}
             <div style={{ fontFamily: titleFont, fontSize: 22, fontWeight: 700, marginBottom: 12 }}>{h.cmpTitle}</div>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14.5 }}>
               <thead>
@@ -329,16 +331,18 @@ export default function HomeScreen() {
       })()}
 
       {/* life graph — same block the old dashboard had */}
-      {!sample && children.length > 0 && (
-        <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
-          <LifeLineGraph />
+      {view.length > 0 && (
+        <div style={{ ...card, marginTop: 14, padding: "18px 16px", position: "relative", opacity: sample ? 0.8 : 1 }}>
+          {sample && <SampleBadge label={h.sampleData} />}
+          <LifeLineGraph sample={sample ? DEMO_LIFE : null} />
         </div>
       )}
 
       {/* the previous detailed comparison (나이별 비교), all visible at once */}
-      {!sample && children.length > 0 && (
-        <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
-          <AgeCompareTable children={children} />
+      {view.length > 0 && (
+        <div style={{ ...card, marginTop: 14, padding: "18px 16px", position: "relative", opacity: sample ? 0.8 : 1 }}>
+          {sample && <SampleBadge label={h.sampleData} />}
+          <AgeCompareTable children={view} />
         </div>
       )}
 
@@ -354,5 +358,18 @@ export default function HomeScreen() {
         </button>
       </div>
     </div>
+  );
+}
+
+
+// 희미한 "예시 데이터" 표시 — 예시 가족이 그려진 카드마다 오른쪽 위에 붙는다.
+function SampleBadge({ label }) {
+  return (
+    <div style={{
+      position: "absolute", top: 12, right: 14, zIndex: 2,
+      background: "rgba(255,255,255,0.92)", border: "1px dashed rgba(217,86,127,0.45)",
+      borderRadius: 999, padding: "4px 12px", fontSize: 12.5, fontWeight: 700,
+      color: "#c24a73", letterSpacing: 0.3,
+    }}>{label}</div>
   );
 }
