@@ -22,7 +22,7 @@ export default {
     askBar: "What did you do with the kids today?",
     detail: "See the detailed comparison →",
     cmpTitle: "Side by side",
-    sampleData: "Sample data · disappears when you log",
+    sampleData: "Sample data · disappears when you add your child",
     ageDetail: "Age-matched view →",
     addChild: "+ Add a child",
   },

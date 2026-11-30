@@ -68,9 +68,9 @@ export default function HomeScreen() {
     setAskVisible(totalLogs > 0 && reminderSupported() && !reminderAsked());
   }, [totalLogs]);
 
-  const sample = totalLogs === 0;
-  // 예시 가족(서아 16, 이준 12): 기록이 하나도 없는 동안 모든 그래프를 채우고,
-  // 진짜 기록이 생기면 통째로 사라진다. 화면에는 반드시 "예시 데이터"로 표시.
+  const sample = children.length === 0 && totalLogs === 0;
+  // 예시 가족(서아 16, 이준 12): 아이도 기록도 없는 동안 모든 그래프를 채우고,
+  // 진짜 아이를 추가(또는 기록)하는 순간 통째로 사라진다. 화면에는 반드시 "예시 데이터"로 표시.
   const view = sample ? getDemoChildren(lang) : children;
   const axes = t.dashboard.radarCats;
 

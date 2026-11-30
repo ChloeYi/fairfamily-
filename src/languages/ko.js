@@ -22,7 +22,7 @@ export default {
     askBar: "오늘 아이들과 뭐 했어요?",
     detail: "자세한 비교표 보기 →",
     cmpTitle: "아이별 비교",
-    sampleData: "예시 데이터 · 기록하면 사라져요",
+    sampleData: "예시 데이터 · 아이를 추가하면 사라져요",
     ageDetail: "나이별 비교 →",
     addChild: "+ 아이 추가",
   },
