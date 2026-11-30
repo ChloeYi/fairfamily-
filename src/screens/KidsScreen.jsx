@@ -5,7 +5,7 @@ import { collection, onSnapshot, addDoc, deleteDoc, updateDoc, doc, getDocs, ser
 import { db } from "../firebase";
 import KidAvatar from "../components/KidAvatar";
 import { useLanguage } from "../hooks/useLanguage";
-import { Trash, CaretRight } from "@phosphor-icons/react";
+import { Trash, CaretRight, PencilSimple } from "@phosphor-icons/react";
 
 const BG = "transparent";
 
@@ -128,6 +128,15 @@ export default function KidsScreen() {
         return updateDoc(d.ref, { age: Math.max(0, year - y) });
       }));
     setYearDraft(d => { const n = { ...d }; delete n[childId]; return n; });
+  };
+
+  // Rename (kids created from a log may be called "우리 아이" until the parent names them).
+  const [nameDraft, setNameDraft] = useState({});
+  const saveName = async (childId) => {
+    const n = (nameDraft[childId] || "").trim();
+    if (!n) return;
+    await updateDoc(doc(db, "users", uid, "children", childId), { name: n.slice(0, 20) });
+    setNameDraft(d => { const x = { ...d }; delete x[childId]; return x; });
   };
 
   const addChild = async () => {
@@ -263,7 +272,29 @@ export default function KidsScreen() {
               onClick={() => navigate(`/child/${c.id}`)}>
               <div style={{ flexShrink: 0 }}><KidAvatar emoji={c.emoji} name={c.name} size={62} color={c.color} /></div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600, fontSize: 20, letterSpacing: -0.2, color: "#2b2540" }}>{c.name}</div>
+                {nameDraft[c.id] !== undefined ? (
+                  <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <input autoFocus value={nameDraft[c.id]} maxLength={20}
+                      onChange={e => setNameDraft(d => ({ ...d, [c.id]: e.target.value }))}
+                      onKeyDown={e => { if (e.key === "Enter") saveName(c.id); }}
+                      style={{
+                        width: 0, flex: "1 1 auto", minWidth: 0, maxWidth: 140, padding: "6px 10px", borderRadius: 10,
+                        fontSize: 17, fontWeight: 600, border: `1.5px solid ${c.color}88`, color: "#2b2540",
+                      }} />
+                    <button onClick={() => saveName(c.id)} style={{
+                      padding: "7px 12px", borderRadius: 10, border: "none", fontSize: 13, fontWeight: 700,
+                      background: c.color, color: "#fff", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
+                    }}>{t.kids.addBirthYear}</button>
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <div style={{ fontWeight: 600, fontSize: 20, letterSpacing: -0.2, color: "#2b2540" }}>{c.name}</div>
+                    <button aria-label={t.kids.rename} onClick={e => { e.stopPropagation(); setNameDraft(d => ({ ...d, [c.id]: c.name })); }} style={{
+                      border: "none", background: "transparent", cursor: "pointer", padding: 4, color: "#a394c8",
+                      display: "flex", alignItems: "center",
+                    }}><PencilSimple size={16} weight="bold" /></button>
+                  </div>
+                )}
                 {!c.birthYear && (
                   <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}>
                     <input value={yearDraft[c.id] || ""} type="number" inputMode="numeric"

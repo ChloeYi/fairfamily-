@@ -268,6 +268,7 @@ export default {
     subtitle: "자녀 목록",
     title: "아이들 방",
     addBirthYear: "저장",
+    rename: "이름 바꾸기",
     birthYearShort: "예: 2022",
     noBirthYear: "태어난 해를 넣으면 나이별 비교가 열려요",
     addHint: "여기에서 아이들을 추가하세요",
@@ -360,7 +361,13 @@ export default {
     smartNoKidsHint: "그냥 적어보세요. 아이 이름이 나오면 자동으로 추가해 드려요 ✨",
     smartNewChild: (name) => `+ ${name} (새 아이)`,
     smartDefaultKid: "우리 아이",
-    smartNewKidsNote: (names) => `${names.join(", ")}을(를) 우리 아이로 추가했어요. 아이들 탭에서 생일을 넣으면 나이별 비교가 열려요.`,
+    smartNewKidsNote: (names) => {
+      const list = names.join(", ");
+      const last = list.charCodeAt(list.length - 1);
+      const josa = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 ? "을" : "를";
+      return `${list}${josa} 우리 아이로 추가했어요. 아이들 탭에서 생일을 넣으면 나이별 비교가 열려요.`;
+    },
+    smartDefaultKidNote: "'우리 아이'로 저장했어요. 아이들 탭에서 이름과 생일을 넣어주세요.",
     daysAgo: (n) => (n === 1 ? "어제" : n === 2 ? "그저께" : `${n}일 전`),
     smartAnalyze: "AI로 정리",
     smartAnalyzing: "AI가 정리하는 중...",
