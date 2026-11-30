@@ -268,14 +268,14 @@ export default function KidsScreen() {
                   <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}>
                     <input value={yearDraft[c.id] || ""} type="number" inputMode="numeric"
                       onChange={e => setYearDraft(d => ({ ...d, [c.id]: e.target.value }))}
-                      placeholder={t.kids.birthYearPlaceholder}
+                      placeholder={t.kids.birthYearShort}
                       style={{
-                        width: 120, padding: "7px 10px", borderRadius: 10, fontSize: 14,
+                        width: 0, flex: "1 1 auto", minWidth: 0, maxWidth: 130, padding: "7px 10px", borderRadius: 10, fontSize: 14,
                         border: `1.5px dashed ${c.color}66`, background: "rgba(255,255,255,0.8)", color: "#2b2540",
                       }} />
                     <button onClick={() => saveBirthYear(c.id)} style={{
                       padding: "7px 12px", borderRadius: 10, border: "none", fontSize: 13, fontWeight: 700,
-                      background: c.color, color: "#fff", cursor: "pointer",
+                      background: c.color, color: "#fff", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
                     }}>{t.kids.addBirthYear}</button>
                   </div>
                 )}
