@@ -162,6 +162,9 @@ const CATEGORY_KEYS = CATEGORIES.map(c => c.key);
 
 // Age at a given date (default: today) — computed from birthYear so the parent never types it;
 // falls back to a stored age for older records.
+// Same palette the Kids tab uses for new children.
+const KID_EMOJIS = ["🌸", "⚡", "🌻", "🦋", "🌈", "⭐", "🎯", "🔥"];
+const KID_COLORS = ["#E8648F", "#D9567F", "#EA580C", "#10B981", "#8C86E6", "#EF4444", "#06B6D4", "#84CC16"];
 const ageAt = (c, date) => c?.birthYear
   ? Math.max(0, (date || new Date()).getFullYear() - Number(c.birthYear))
   : (Number(c?.age) || null);
@@ -204,6 +207,7 @@ export default function PhotoLogScreen() {
   const [bulkText, setBulkText] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState(null);
+  const [newKidsNote, setNewKidsNote] = useState("");
   const fileRef = useRef();
 
   const uid = getDataUid();
@@ -399,7 +403,7 @@ export default function PhotoLogScreen() {
       const message = await client.messages.create({
         model: MODEL, max_tokens: 1500, feature: "scan",
         messages: [{ role: "user", content: [{ type: "text", text:
-          `The parent has these children (id: name):\n${kidList || "(none)"}\nToday is ${today.toDateString()}.\nThe parent logs things they did for or with their children, in free text (often Korean). Split it into separate entries — one entry per child per activity (if one activity involved several children, e.g. "took both kids to the park", make one entry for each child). For each entry set "childId" to the id of the child it is about, matched by name, nickname, or birth-order words (첫째/큰애/형/누나/언니/오빠 = oldest, 둘째, 막내/작은애/동생 = youngest; first = oldest). Use null if you cannot tell. Set "daysAgo" = how many days ago it happened (0 = today, 1 = 어제/yesterday, 2 = 그저께; resolve weekday names like "토요일" to the most recent past one; default 0). For each, pick a category from: time, money, gifts, school, oneOnOne, emotional, experiences, health (time=time spent together, money=an expense/shopping, gifts=a present, school=school activity/trip, oneOnOne=one-on-one time, emotional=affection/comfort/praise, experiences=fun/outings/travel, health=health/exercise/doctor). Give a short description, a numeric amount if a price is mentioned (else 0), "hours" = duration in hours for time/oneOnOne entries if mentioned (e.g. "30분" → 0.5, "2시간" → 2; else 0), and "times" = how many times it happened (e.g. "played soccer twice" → 2; default 1).\nText: """${bulkText}"""\nReturn JSON only as an array: [{"childId":"...","category":"gifts","desc":"...","amount":0,"hours":0,"times":1,"daysAgo":0}]` }]}],
+          `The parent has these children (id: name):\n${kidList || "(none)"}\nToday is ${today.toDateString()}.\nThe parent logs things they did for or with their children, in free text (often Korean). Split it into separate entries — one entry per child per activity (if one activity involved several children, e.g. "took both kids to the park", make one entry for each child). For each entry set "childId" to the id of the child it is about, matched by name, nickname, or birth-order words (첫째/큰애/형/누나/언니/오빠 = oldest, 둘째, 막내/작은애/동생 = youngest; first = oldest). Use null if it is not one of the listed children. If the text names a child who is NOT in the list, set "childId" to null and "newName" to that child's name exactly as written (without particles like 이/가/랑/를/한테/이랑); otherwise "newName" is null. Set "daysAgo" = how many days ago it happened (0 = today, 1 = 어제/yesterday, 2 = 그저께; resolve weekday names like "토요일" to the most recent past one; default 0). For each, pick a category from: time, money, gifts, school, oneOnOne, emotional, experiences, health (time=time spent together, money=an expense/shopping, gifts=a present, school=school activity/trip, oneOnOne=one-on-one time, emotional=affection/comfort/praise, experiences=fun/outings/travel, health=health/exercise/doctor). Give a short description, a numeric amount if a price is mentioned (else 0), "hours" = duration in hours for time/oneOnOne entries if mentioned (e.g. "30분" → 0.5, "2시간" → 2; else 0), and "times" = how many times it happened (e.g. "played soccer twice" → 2; default 1).\nText: """${bulkText}"""\nReturn JSON only as an array: [{"childId":"...","newName":null,"category":"gifts","desc":"...","amount":0,"hours":0,"times":1,"daysAgo":0}]` }]}],
       });
       const clean = textOf(message).replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
       let entries = JSON.parse(clean);
@@ -408,11 +412,18 @@ export default function PhotoLogScreen() {
       const fallback = children.length === 1 ? children[0].id : null;
       entries = entries
         .filter(e => e && CATEGORY_KEYS.includes(e.category))
-        .map(e => ({
-          ...e,
-          childId: ids.has(e.childId) ? e.childId : fallback,
-          daysAgo: Math.min(365, Math.max(0, parseInt(e.daysAgo) || 0)),
-        }));
+        .map(e => {
+          const childId = ids.has(e.childId) ? e.childId : null;
+          const named = !childId && typeof e.newName === "string" && e.newName.trim() ? e.newName.trim().slice(0, 20) : null;
+          // No kids yet and no name in the text → file it under a placeholder child.
+          const newName = named || (!childId && children.length === 0 ? t.photoLog.smartDefaultKid : null);
+          return {
+            ...e,
+            childId: childId || (newName ? null : fallback),
+            newName: childId ? null : newName,
+            daysAgo: Math.min(365, Math.max(0, parseInt(e.daysAgo) || 0)),
+          };
+        });
       setBulkResult(entries);
     } catch (err) {
       if (err instanceof DailyLimitError) { setLimitHit({ limit: err.limit }); return; }
@@ -425,11 +436,26 @@ export default function PhotoLogScreen() {
     const user = auth.currentUser;
     if (!user) { setSaveError(t.photoLog.mustLogin); return; }
     if (!bulkResult?.length) return;
-    if (bulkResult.some(e => !e.childId)) { setSaveError(t.photoLog.smartPickChild); return; }
+    if (bulkResult.some(e => !e.childId && !e.newName)) { setSaveError(t.photoLog.smartPickChild); return; }
     setSaveError("");
     try {
-      for (const e of bulkResult) {
-        const child = children.find(c => c.id === e.childId);
+      // Write first, kids later: names that aren't in the family yet become children now.
+      const created = {};
+      const newNames = [...new Set(bulkResult.filter(e => !e.childId && e.newName).map(e => e.newName))];
+      for (const [k, name] of newNames.entries()) {
+        const idx = children.length + k;
+        const ref = await addDoc(collection(db, "users", getDataUid(), "children"), {
+          name, birthYear: null, age: null,
+          emoji: KID_EMOJIS[idx % KID_EMOJIS.length],
+          color: KID_COLORS[idx % KID_COLORS.length],
+          totalSpent: 0, giftCount: 0, experienceCount: 0, milestoneCount: 0,
+          createdAt: serverTimestamp(),
+        });
+        created[name] = { id: ref.id, name, birthYear: null };
+      }
+      for (const raw of bulkResult) {
+        const e = raw.childId ? raw : { ...raw, childId: created[raw.newName].id };
+        const child = children.find(c => c.id === e.childId) || created[raw.newName];
         const when = e.daysAgo > 0 ? dateDaysAgo(e.daysAgo) : null;
         await writeLog(getDataUid(), e.childId, {
           category: e.category, desc: e.desc || t.categories[e.category],
@@ -440,6 +466,7 @@ export default function PhotoLogScreen() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
       setBulkText(""); setBulkResult(null);
+      setNewKidsNote(newNames.length ? t.photoLog.smartNewKidsNote(newNames) : "");
     } catch (err) {
       console.error("Bulk save error:", err);
       setSaveError(t.photoLog.saveFailed);
@@ -447,10 +474,13 @@ export default function PhotoLogScreen() {
   };
 
   // Reassign one AI-parsed entry to a different child.
-  const setEntryChild = (i, childId) => {
+  const setEntryChild = (i, target) => {
     setSaveError("");
-    setBulkResult(r => r.map((e, j) => (j === i ? { ...e, childId } : e)));
+    setBulkResult(r => r.map((e, j) => (j === i
+      ? (target.newName ? { ...e, childId: null, newName: target.newName } : { ...e, childId: target.childId, newName: null })
+      : e)));
   };
+  const pendingNames = [...new Set((bulkResult || []).filter(e => !e.childId && e.newName).map(e => e.newName))];
 
   const formatDate = (ts) => {
     if (!ts) return "";
@@ -591,6 +621,12 @@ export default function PhotoLogScreen() {
           <div style={{ textAlign: "center", padding: "24px 0", color: "#6f6786", fontSize: 15, position: "relative", zIndex: 1 }}>
             {t.photoLog.loadingChildren}
           </div>
+        ) : children.length === 0 && activeMode === "smart" ? (
+          <div style={{
+            textAlign: "center", padding: "12px 16px", marginBottom: 14,
+            borderRadius: 16, background: "rgba(232,100,143,0.07)",
+            color: "#9d4a6e", fontSize: 14, fontWeight: 600, position: "relative", zIndex: 1,
+          }}>{t.photoLog.smartNoKidsHint}</div>
         ) : children.length === 0 ? (
           <div style={{
             textAlign: "center", padding: "20px",
@@ -706,6 +742,14 @@ export default function PhotoLogScreen() {
               }}>{saveError}</div>
             )}
 
+            {newKidsNote && !bulkResult && (
+              <div onClick={() => navigate("/kids")} style={{
+                marginTop: 12, padding: "12px 16px", borderRadius: 14, cursor: "pointer",
+                background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.25)",
+                color: "#047857", fontSize: 14, lineHeight: 1.5,
+              }}>{newKidsNote} →</div>
+            )}
+
             {bulkResult && (
               <div style={{ marginTop: 16 }}>
                 {bulkResult.length === 0 ? (
@@ -728,12 +772,24 @@ export default function PhotoLogScreen() {
                           {e.daysAgo > 0 && (
                             <div style={{ fontSize: 12, color: "#6f6786", marginTop: 2 }}>{t.photoLog.daysAgo(e.daysAgo)}</div>
                           )}
-                          {children.length > 1 && (
+                          {(children.length + pendingNames.length > 1 || (e.newName && children.length > 0)) && (
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+                              {pendingNames.map(n => {
+                                const on = !e.childId && e.newName === n;
+                                return (
+                                  <button key={"new-" + n} onClick={() => setEntryChild(i, { newName: n })} style={{
+                                    padding: "4px 11px", borderRadius: 999, fontSize: 12, fontWeight: 600,
+                                    cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+                                    border: `1px dashed ${on ? "#D9567F" : "rgba(217,86,127,0.3)"}`,
+                                    background: on ? "rgba(217,86,127,0.12)" : "rgba(255,255,255,0.7)",
+                                    color: on ? "#D9567F" : "#a394c8",
+                                  }}>{t.photoLog.smartNewChild(n)}</button>
+                                );
+                              })}
                               {children.map(c => {
                                 const on = e.childId === c.id;
                                 return (
-                                  <button key={c.id} onClick={() => setEntryChild(i, c.id)} style={{
+                                  <button key={c.id} onClick={() => setEntryChild(i, { childId: c.id })} style={{
                                     padding: "4px 11px", borderRadius: 999, fontSize: 12, fontWeight: 600,
                                     cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
                                     border: `1px solid ${on ? c.color + "80" : "rgba(217,86,127,0.15)"}`,
@@ -744,8 +800,11 @@ export default function PhotoLogScreen() {
                               })}
                             </div>
                           )}
-                          {!e.childId && (
+                          {!e.childId && !e.newName && (
                             <div style={{ fontSize: 12, color: "#be185d", marginTop: 4 }}>{t.photoLog.smartWhichChild}</div>
+                          )}
+                          {!e.childId && e.newName && pendingNames.length + children.length === 1 && (
+                            <div style={{ fontSize: 12, color: "#D9567F", marginTop: 4, fontWeight: 600 }}>{t.photoLog.smartNewChild(e.newName)}</div>
                           )}
                         </div>
                         {Number(e.hours) > 0 && (
@@ -761,7 +820,7 @@ export default function PhotoLogScreen() {
                       background: saved ? "linear-gradient(135deg, #10B981, #06B6D4)" : "linear-gradient(135deg, #D9567F, #E8648F)",
                       color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer",
                       fontFamily: "'DM Sans', sans-serif",
-                      opacity: bulkResult.some(e => !e.childId) ? 0.45 : 1,
+                      opacity: bulkResult.some(e => !e.childId && !e.newName) ? 0.45 : 1,
                     }}>
                       {saved ? t.photoLog.saved : t.photoLog.smartSaveAll(bulkResult.length)}
                     </button>

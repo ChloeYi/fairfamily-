@@ -1,7 +1,7 @@
 import { getDataUid } from "../lib/family";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { collection, onSnapshot, addDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
+import { collection, onSnapshot, addDoc, deleteDoc, updateDoc, doc, getDocs, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import KidAvatar from "../components/KidAvatar";
 import { useLanguage } from "../hooks/useLanguage";
@@ -109,6 +109,25 @@ export default function KidsScreen() {
   const deleteChild = async (childId, childName) => {
     if (!window.confirm(`Delete ${childName}? This cannot be undone.`)) return;
     await deleteDoc(doc(db, "users", uid, "children", childId));
+  };
+
+  // Kids created from free-text logs have no birth year yet — let the parent add it here.
+  const [yearDraft, setYearDraft] = useState({});
+  const saveBirthYear = async (childId) => {
+    const y = parseInt(yearDraft[childId]);
+    const now = new Date().getFullYear();
+    if (!y || y < now - 30 || y > now) return;
+    await updateDoc(doc(db, "users", uid, "children", childId), { birthYear: y, age: Math.max(0, now - y) });
+    // Logs written before the birthday was known have no age — fill it from each log's date.
+    const logs = await getDocs(collection(db, "users", uid, "children", childId, "logs"));
+    await Promise.all(logs.docs
+      .filter(d => d.data().age == null)
+      .map(d => {
+        const ts = d.data().createdAt;
+        const year = ts?.toDate ? ts.toDate().getFullYear() : now;
+        return updateDoc(d.ref, { age: Math.max(0, year - y) });
+      }));
+    setYearDraft(d => { const n = { ...d }; delete n[childId]; return n; });
   };
 
   const addChild = async () => {
@@ -245,8 +264,23 @@ export default function KidsScreen() {
               <div style={{ flexShrink: 0 }}><KidAvatar emoji={c.emoji} name={c.name} size={62} color={c.color} /></div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 20, letterSpacing: -0.2, color: "#2b2540" }}>{c.name}</div>
+                {!c.birthYear && (
+                  <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}>
+                    <input value={yearDraft[c.id] || ""} type="number" inputMode="numeric"
+                      onChange={e => setYearDraft(d => ({ ...d, [c.id]: e.target.value }))}
+                      placeholder={t.kids.birthYearPlaceholder}
+                      style={{
+                        width: 120, padding: "7px 10px", borderRadius: 10, fontSize: 14,
+                        border: `1.5px dashed ${c.color}66`, background: "rgba(255,255,255,0.8)", color: "#2b2540",
+                      }} />
+                    <button onClick={() => saveBirthYear(c.id)} style={{
+                      padding: "7px 12px", borderRadius: 10, border: "none", fontSize: 13, fontWeight: 700,
+                      background: c.color, color: "#fff", cursor: "pointer",
+                    }}>{t.kids.addBirthYear}</button>
+                  </div>
+                )}
                 <div style={{ fontSize: 15, color: "#6f6786", marginTop: 4 }}>
-                  {t.childRoom.ageAt(c.age)}
+                  {c.birthYear ? t.childRoom.ageAt(Math.max(0, new Date().getFullYear() - Number(c.birthYear))) : t.kids.noBirthYear}
                   {giftCount > 0 && ` · ${t.kids.gifts(giftCount)}`}
                   {expCount > 0 && ` · ${t.kids.experiences(expCount)}`}
                 </div>
