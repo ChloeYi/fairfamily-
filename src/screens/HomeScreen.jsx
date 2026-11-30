@@ -224,8 +224,67 @@ export default function HomeScreen() {
 
       <div style={{ display: "flex", justifyContent: "space-between", margin: "6px 4px 0", fontSize: 14 }}>
         <button onClick={() => navigate("/kids")} style={{ background: "none", border: "none", color: "var(--ink-2)", cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 4 }}>{h.addChild}</button>
-        <button onClick={() => navigate("/compare")} style={{ background: "none", border: "none", color: "var(--ink-2)", cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 4 }}>{h.detail}</button>
       </div>
+
+      {/* detailed comparison, always visible — no tap needed */}
+      {!sample && children.length > 0 && (() => {
+        const moneyMax = Math.max(...children.map((c) => c.totalSpent));
+        return (
+          <div style={{ ...card, marginTop: 14, padding: "18px 16px" }}>
+            <div style={{ fontFamily: titleFont, fontSize: 22, fontWeight: 700, marginBottom: 12 }}>{h.cmpTitle}</div>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14.5 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left", padding: "6px 4px", color: "var(--ink-2)", fontWeight: 600, borderBottom: "1px solid var(--line)" }} />
+                  {children.map((c) => (
+                    <th key={c.id} style={{ padding: "6px 4px", borderBottom: "1px solid var(--line)" }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 700, color: "var(--ink)" }}>
+                        <i style={{ width: 9, height: 9, borderRadius: "50%", background: c.color, display: "inline-block" }} />
+                        {c.name}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {CATS.map((k) => {
+                  const vals = children.map((c) => (k === "money" ? c.totalSpent : c.counts[k]));
+                  const max = Math.max(...vals);
+                  return (
+                    <tr key={k}>
+                      <td style={{ padding: "8px 4px", color: "var(--ink-2)", borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" }}>{t.categories[k]}</td>
+                      {children.map((c, i) => {
+                        const v = vals[i];
+                        const lead = max > 0 && v === max;
+                        return (
+                          <td key={c.id} style={{
+                            padding: "8px 4px", textAlign: "center", borderBottom: "1px solid var(--line)",
+                            fontWeight: lead ? 700 : 400, color: lead ? "#c24a73" : "var(--ink)",
+                            background: lead ? "var(--rose-soft)" : "transparent",
+                          }}>
+                            {k === "money" ? (v > 0 ? v.toLocaleString() : "–") : (v > 0 ? t.dashboard.times(v) : "–")}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+                <tr>
+                  <td style={{ padding: "9px 4px", fontWeight: 700, color: "var(--ink)" }}>{t.dashboard.cmpTotal}</td>
+                  {children.map((c) => (
+                    <td key={c.id} style={{ padding: "9px 4px", textAlign: "center", fontWeight: 700, color: "var(--ink)" }}>
+                      {t.dashboard.times(c.logCount)}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+            <div style={{ textAlign: "right", marginTop: 8 }}>
+              <button onClick={() => navigate("/compare")} style={{ background: "none", border: "none", color: "var(--ink-2)", cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 4 }}>{h.ageDetail}</button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* quick log entry */}
       <div style={{ position: "fixed", left: 0, right: 0, bottom: 84, zIndex: 40, padding: "0 20px", pointerEvents: "none" }}>

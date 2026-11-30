@@ -21,6 +21,8 @@ export default {
     needsMore: "조금 더",
     askBar: "오늘 아이들과 뭐 했어요?",
     detail: "자세한 비교표 보기 →",
+    cmpTitle: "아이별 비교",
+    ageDetail: "나이별 비교 →",
     addChild: "+ 아이 추가",
   },
   start: {

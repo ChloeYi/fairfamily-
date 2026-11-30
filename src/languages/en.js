@@ -21,6 +21,8 @@ export default {
     needsMore: "A little more",
     askBar: "What did you do with the kids today?",
     detail: "See the detailed comparison →",
+    cmpTitle: "Side by side",
+    ageDetail: "Age-matched view →",
     addChild: "+ Add a child",
   },
   start: {
