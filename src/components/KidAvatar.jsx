@@ -1,9 +1,8 @@
 import { useState } from "react";
 
-// Season 2 default avatar: a soft watercolor blob in the child's color with the
-// first letter of the name. No faces, so it works for every family. The old
-// illustrated set stays available via variant="illustrated" (and a future
-// diverse illustration pack can plug in the same way).
+// Default avatar: the illustrated faces (Chloe wants the kids' faces visible
+// everywhere). The letter-blob stays as the automatic fallback when an
+// image is missing, and via variant="blob".
 export const AVATAR_KEYS = ["🌸", "⚡", "🌻", "🦋", "🌈", "⭐", "🎯", "🔥"];
 
 const FILES = {
@@ -19,7 +18,7 @@ const initialOf = (name) => {
   return ch ? ch.toUpperCase() : "·";
 };
 
-export default function KidAvatar({ emoji, name, size = 48, color = "#e8648f", ring = true, variant = "blob", style }) {
+export default function KidAvatar({ emoji, name, size = 48, color = "#e8648f", ring = true, variant = "illustrated", style }) {
   const [broken, setBroken] = useState(false);
 
   if (variant === "illustrated" && !broken) {
