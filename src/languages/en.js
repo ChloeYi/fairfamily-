@@ -268,7 +268,7 @@ export default {
     subtitle: "Your Children",
     title: "Kids Room",
     addBirthYear: "Save",
-    birthYearShort: "Birth year (2022)",
+    birthYearShort: "e.g. 2022",
     noBirthYear: "Add a birth year to unlock age comparisons",
     addHint: "Add your children here to get started",
     addBtn: "Add",

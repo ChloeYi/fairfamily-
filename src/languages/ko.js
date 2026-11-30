@@ -268,7 +268,7 @@ export default {
     subtitle: "자녀 목록",
     title: "아이들 방",
     addBirthYear: "저장",
-    birthYearShort: "태어난 해 (2022)",
+    birthYearShort: "예: 2022",
     noBirthYear: "태어난 해를 넣으면 나이별 비교가 열려요",
     addHint: "여기에서 아이들을 추가하세요",
     addBtn: "추가하기",
