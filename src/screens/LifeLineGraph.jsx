@@ -198,9 +198,12 @@ export default function LifeLineGraph({ sample = null, data = null }) {
     const a = Math.max(0, Math.floor(Number(e.age)) || 0);
     (ageMap[a] = ageMap[a] || []).push(e);
   });
+  // Spend weight scales to the data itself (currency-agnostic): the single
+  // biggest purchase adds 2, everything else proportionally less.
+  const maxAmt = Math.max(...child.events.map((e) => Number(e.amount) || 0), 1);
   const agePts = Object.keys(ageMap).map(Number).sort((a, b) => a - b).map((a) => {
     const evs = ageMap[a];
-    const value = evs.reduce((sum, e) => sum + 1 + Math.min((Number(e.amount) || 0) / 300000, 2), 0);
+    const value = evs.reduce((sum, e) => sum + 1 + Math.min((2 * (Number(e.amount) || 0)) / maxAmt, 2), 0);
     return { age: a, evs, value };
   });
   const maxVal = Math.max(...agePts.map((p) => p.value), 1);
