@@ -334,7 +334,7 @@ export default function HomeScreen() {
       {view.length > 0 && (
         <div style={{ ...card, marginTop: 14, padding: "18px 16px", position: "relative", opacity: sample ? 0.8 : 1 }}>
           {sample && <SampleBadge label={h.sampleData} />}
-          <LifeLineGraph sample={sample ? DEMO_LIFE : null} />
+          <LifeLineGraph sample={sample ? DEMO_LIFE : null} data={sample ? null : children} />
         </div>
       )}
 

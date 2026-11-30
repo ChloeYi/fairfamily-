@@ -1,5 +1,5 @@
 import { getDataUid } from "../lib/family";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 import { db } from "../firebase";
@@ -102,10 +102,30 @@ const getY = (event) => {
   return 0.26;
 };
 
-export default function LifeLineGraph({ sample = null }) {
+export default function LifeLineGraph({ sample = null, data = null }) {
   const { t } = useLanguage();
-  const [children, setChildren] = useState(sample ? sample.children : []);
-  const [activeChild, setActiveChild] = useState(sample ? sample.children[0]?.id : null);
+  // Preferred path: the caller already has children+logs (useFamilyData) — use
+  // them directly instead of a second Firestore subscription of our own.
+  const injected = useMemo(() => {
+    if (sample) return sample.children;
+    if (!data) return null;
+    return data.map((c) => ({
+      id: c.id, name: c.name, color: c.color, emoji: c.emoji, age: c.age,
+      events: (c.logs || []).map((l) => ({
+        age: Math.floor(Number(l.age)) || c.age || 1,
+        category: normCat(l),
+        label: l.desc || "",
+        amount: Number(l.amount) || 0,
+      })).sort((a, b) => a.age - b.age),
+    }));
+  }, [sample, data]);
+  const [children, setChildren] = useState(injected || []);
+  const [activeChild, setActiveChild] = useState(injected ? injected[0]?.id : null);
+  useEffect(() => {
+    if (!injected) return;
+    setChildren(injected);
+    setActiveChild((prev) => (injected.find((c) => c.id === prev) ? prev : injected[0]?.id || null));
+  }, [injected]);
   const [tooltip, setTooltip] = useState(null);
   // Measure the real pixel width so the SVG viewBox == container px:
   // the axis fills full width while dots/text keep a fixed px size.
@@ -143,7 +163,7 @@ export default function LifeLineGraph({ sample = null }) {
   };
 
   useEffect(() => {
-    if (sample) return;            // 예시 모드: Firestore를 보지 않는다
+    if (injected) return;          // 데이터 주입 모드: Firestore를 보지 않는다
     if (!uid) return;
     return onSnapshot(collection(db, "users", uid, "children"), snap => {
       const kids = snap.docs.map(d => ({ id: d.id, ...d.data(), events: [] }));
@@ -169,7 +189,7 @@ export default function LifeLineGraph({ sample = null }) {
         );
       });
     });
-  }, [uid, sample]);
+  }, [uid, injected]);
 
   const child = children.find(c => c.id === activeChild);
 
