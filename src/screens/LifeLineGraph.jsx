@@ -95,12 +95,7 @@ const H = 440;                 // fixed graph height in px (tall — ~2x the old
 const DEFAULT_W = 340;
 const PAD = { top: 48, right: 14, bottom: 44, left: 14 };
 
-// Wider vertical spread so the connecting line has visible length.
-const getY = (event) => {
-  if (event.amount > 200) return 0.9;
-  if (event.amount > 50) return 0.58;
-  return 0.26;
-};
+
 
 export default function LifeLineGraph({ sample = null, data = null }) {
   const { t } = useLanguage();
@@ -149,18 +144,6 @@ export default function LifeLineGraph({ sample = null, data = null }) {
   const INNER_H = H - PAD.top - PAD.bottom;
   const getX = (age, maxAge = MAX_AGE) => PAD.left + (age / maxAge) * INNER_W;
   const getYCoord = (y) => PAD.top + (1 - y) * INNER_H;
-  const buildPath = (events, maxAge = MAX_AGE) => {
-    if (events.length < 2) return "";
-    const pts = events.map(e => ({ x: getX(e.age, maxAge), y: getYCoord(getY(e)) }));
-    let d = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 1; i < pts.length; i++) {
-      const prev = pts[i - 1];
-      const curr = pts[i];
-      const cpx = (prev.x + curr.x) / 2;
-      d += ` C ${cpx} ${prev.y}, ${cpx} ${curr.y}, ${curr.x} ${curr.y}`;
-    }
-    return d;
-  };
 
   useEffect(() => {
     if (injected) return;          // 데이터 주입 모드: Firestore를 보지 않는다
@@ -208,19 +191,38 @@ export default function LifeLineGraph({ sample = null, data = null }) {
   const maxAge = rawMax % 2 === 0 ? rawMax : rawMax + 1;
   const axisTicks = Array.from({ length: maxAge / 2 + 1 }, (_, i) => i * 2);
 
-  const areaPath = (() => {
-    if (child.events.length < 2) return "";
-    const pts = child.events.map(e => ({ x: getX(e.age, maxAge), y: getYCoord(getY(e)) }));
-    let d = `M ${pts[0].x} ${PAD.top + INNER_H} L ${pts[0].x} ${pts[0].y}`;
+  // 나이별로 묶어서 "그 나이에 얼마나 해줬나"를 하나의 부드러운 곡선으로.
+  // (이벤트마다 꺾던 예전 방식은 들쭉날쭉한 톱니가 됐다)
+  const ageMap = {};
+  child.events.forEach((e) => {
+    const a = Math.max(0, Math.floor(Number(e.age)) || 0);
+    (ageMap[a] = ageMap[a] || []).push(e);
+  });
+  const agePts = Object.keys(ageMap).map(Number).sort((a, b) => a - b).map((a) => {
+    const evs = ageMap[a];
+    const value = evs.reduce((sum, e) => sum + 1 + Math.min((Number(e.amount) || 0) / 300000, 2), 0);
+    return { age: a, evs, value };
+  });
+  const maxVal = Math.max(...agePts.map((p) => p.value), 1);
+  const pts = agePts.map((p) => ({
+    ...p,
+    x: getX(p.age, maxAge),
+    y: getYCoord(0.16 + 0.74 * (p.value / maxVal)),
+  }));
+  const curve = (() => {
+    if (pts.length === 0) return "";
+    if (pts.length === 1) return `M ${pts[0].x - 20} ${pts[0].y} L ${pts[0].x + 20} ${pts[0].y}`;
+    let d = `M ${pts[0].x} ${pts[0].y}`;
     for (let i = 1; i < pts.length; i++) {
-      const prev = pts[i - 1];
-      const curr = pts[i];
-      const cpx = (prev.x + curr.x) / 2;
-      d += ` C ${cpx} ${prev.y}, ${cpx} ${curr.y}, ${curr.x} ${curr.y}`;
+      const a = pts[i - 1], b = pts[i], cpx = (a.x + b.x) / 2;
+      d += ` C ${cpx} ${a.y}, ${cpx} ${b.y}, ${b.x} ${b.y}`;
     }
-    d += ` L ${pts[pts.length - 1].x} ${PAD.top + INNER_H} Z`;
     return d;
   })();
+  const baseline = PAD.top + INNER_H;
+  const areaPath = pts.length >= 2
+    ? `${curve} L ${pts[pts.length - 1].x} ${baseline} L ${pts[0].x} ${baseline} Z`
+    : "";
 
   return (
     <div style={{ marginBottom: 12, animation: "lgFadeUp 0.5s 0.2s ease both" }}>
@@ -263,8 +265,9 @@ export default function LifeLineGraph({ sample = null, data = null }) {
           <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" style={{ overflow: "visible", display: "block" }}>
             <defs>
               <linearGradient id={`lg-grad-${child.id}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={child.color} stopOpacity="0.15" />
-                <stop offset="100%" stopColor={child.color} stopOpacity="0" />
+                <stop offset="0%" stopColor={child.color} stopOpacity="0.3" />
+                <stop offset="55%" stopColor={child.color} stopOpacity="0.12" />
+                <stop offset="100%" stopColor={child.color} stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -302,34 +305,34 @@ export default function LifeLineGraph({ sample = null, data = null }) {
             <path
               key={`line-${child.id}`}
               className="line-path"
-              d={buildPath(child.events, maxAge)}
+              d={curve}
               fill="none" stroke={child.color}
               strokeWidth="2.5" strokeLinecap="round" opacity="0.8"
             />
 
-            {/* Nodes */}
-            {child.events.map((event, i) => {
-              const x = getX(event.age, maxAge);
-              const y = getYCoord(getY(event));
-              const hovered = tooltip?.id === `${child.id}-${i}`;
+            {/* Nodes: 나이별 묶음 — 첫 점은 곡선 위, 나머지는 구슬처럼 아래로 */}
+            {pts.flatMap((p) => p.evs.map((event, ei) => {
+              const x = p.x;
+              const y = Math.min(p.y + ei * 17, baseline - 8);
+              const id = `${child.id}-${p.age}-${ei}`;
+              const hovered = tooltip?.id === id;
               return (
-                <g key={i} className="event-node"
-                  onMouseEnter={() => setTooltip({ id: `${child.id}-${i}`, x, y, event })}
+                <g key={id} className="event-node"
+                  onMouseEnter={() => setTooltip({ id, x, y, event })}
                   onMouseLeave={() => setTooltip(null)}
-                  onClick={() => setTooltip(tooltip?.id === `${child.id}-${i}` ? null : { id: `${child.id}-${i}`, x, y, event })}
+                  onClick={() => setTooltip(tooltip?.id === id ? null : { id, x, y, event })}
                 >
                   {hovered && (
-                    <circle cx={x} cy={y} r="14"
+                    <circle cx={x} cy={y} r="13"
                       fill={`${catColor(event.category)}15`}
-                      stroke={catColor(event.category)} strokeWidth="1" opacity="0.5"
+                      stroke={catColor(event.category)} strokeWidth="1" opacity="0.6"
                     />
                   )}
-                  <circle cx={x} cy={y} r={hovered ? "8" : "6"}
-                    fill={catColor(event.category)} stroke="#06090f" strokeWidth="2" />
-                  <text x={x} y={y + 18} className="flag-label">{event.age}</text>
+                  <circle cx={x} cy={y} r={hovered ? "7.5" : ei === 0 ? "6" : "4.5"}
+                    fill={catColor(event.category)} stroke="#fffaf4" strokeWidth="2" />
                 </g>
               );
-            })}
+            }))}
           </svg>
 
           {/* Tooltip */}
