@@ -86,6 +86,7 @@ export default {
     loadFailed: "Couldn't load sharing. Check your connection and try again.",
     retry: "Try again",
     haveCode: "Have an invite code from your partner?",
+    homeBanner: "Invite your partner — you both see the same kids and records",
     errors: {
       invalid_code: "That code isn't valid or has expired. Ask your partner for a new one.",
       too_many_attempts: "Too many wrong codes. Please try again in an hour.",

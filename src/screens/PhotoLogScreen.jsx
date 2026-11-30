@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { claude as client, DailyLimitError, textOf } from "../lib/claude";
 import KidAvatar from "../components/KidAvatar";
+import CuteIcon from "../components/CuteIcon";
 import LimitModal from "../components/LimitModal";
 import { auth, db } from "../firebase";
 import {
@@ -834,7 +835,7 @@ export default function PhotoLogScreen() {
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                   padding: "10px 2px", fontSize: 13, lineHeight: 1.15,
                 }}>
-                <Icon size={22} weight="duotone" color={isActive ? "#D9567F" : "#6f6786"} />
+                <CuteIcon name={`cat-${key.toLowerCase()}`} size={30} dim={!isActive} />
                 {t.categories[key]}
               </button>
             );

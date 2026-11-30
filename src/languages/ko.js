@@ -86,6 +86,7 @@ export default {
     loadFailed: "공유 정보를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
     retry: "다시 시도",
     haveCode: "배우자에게 받은 초대 코드가 있나요?",
+    homeBanner: "배우자를 초대하면 같은 아이, 같은 기록을 함께 봐요",
     errors: {
       invalid_code: "코드가 올바르지 않거나 만료됐어요. 배우자에게 새 코드를 받아 주세요.",
       too_many_attempts: "코드를 여러 번 틀렸어요. 1시간 뒤에 다시 시도해 주세요.",

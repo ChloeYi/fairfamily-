@@ -12,7 +12,8 @@ import {
   normalizeCode, isCompleteCode, formatCode, hoursUntil, FamilyError,
 } from "../lib/family";
 import { useLanguage } from "../hooks/useLanguage";
-import { UsersThree, Copy, Check, ShareNetwork, ArrowClockwise, UserMinus, SignOut } from "@phosphor-icons/react";
+import { Copy, Check, ShareNetwork, ArrowClockwise, UserMinus, SignOut, UsersThree } from "@phosphor-icons/react";
+import CuteIcon from "./CuteIcon";
 
 const card = {
   border: "1px solid rgba(255,255,255,0.95)", borderRadius: 24, padding: 22, marginBottom: 16,
@@ -256,7 +257,7 @@ function OwnerView({ state, reload }) {
   return (
     <div style={card}>
       <div style={cardTitle}>
-        <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
+        <CuteIcon name="misc-coparent" size={26} /> {t.family.title}
       </div>
       <div style={cardSub}>{t.family.sub}</div>
 
@@ -340,7 +341,7 @@ function MemberView({ state }) {
   return (
     <div style={card}>
       <div style={cardTitle}>
-        <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
+        <CuteIcon name="misc-coparent" size={26} /> {t.family.title}
       </div>
       <div style={cardSub}>{t.family.memberOf(who)}</div>
       <button
@@ -381,7 +382,7 @@ export default function FamilyCard() {
     return (
       <div style={card}>
         <div style={cardTitle}>
-          <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
+          <CuteIcon name="misc-coparent" size={26} /> {t.family.title}
         </div>
         <div style={cardSub}>{t.family.loadFailed}</div>
         <button onClick={() => { setFailed(false); load(); }} style={{ ...ghostBtn, width: "100%", flex: "none" }}>
@@ -395,7 +396,7 @@ export default function FamilyCard() {
     return (
       <div style={card}>
         <div style={cardTitle}>
-          <UsersThree size={22} weight="duotone" color="#E8648F" /> {t.family.title}
+          <CuteIcon name="misc-coparent" size={26} /> {t.family.title}
         </div>
         <div style={{ ...cardSub, marginBottom: 0 }}>{t.family.loading}</div>
       </div>

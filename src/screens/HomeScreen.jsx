@@ -11,6 +11,8 @@ import {
 } from "../lib/notifications";
 import WatercolorRadar from "../components/WatercolorRadar";
 import AgeCompareTable from "../components/AgeCompareTable";
+import CuteIcon from "../components/CuteIcon";
+import { fetchFamily } from "../lib/family";
 import LifeLineGraph from "./LifeLineGraph";
 import KidAvatar from "../components/KidAvatar";
 
@@ -37,6 +39,21 @@ export default function HomeScreen() {
   const { t, lang, titleFont } = useLanguage();
   const h = t.home;
   const { loading, children, totalLogs, fairness } = useFamilyData();
+
+  // 공동육아 초대 배너: 아직 아무와도 공유하지 않는 소유자에게만, 닫으면 끝.
+  const [inviteBanner, setInviteBanner] = useState(false);
+  useEffect(() => {
+    let on = true;
+    try { if (localStorage.getItem("familyInviteDismissed")) return; } catch {}
+    fetchFamily()
+      .then((f) => { if (on) setInviteBanner(f.role === "owner" && !(f.members || []).length); })
+      .catch(() => {});
+    return () => { on = false; };
+  }, []);
+  const dismissInvite = () => {
+    setInviteBanner(false);
+    try { localStorage.setItem("familyInviteDismissed", "1"); } catch {}
+  };
   const [askVisible, setAskVisible] = useState(false);
   const [askMsg, setAskMsg] = useState("");
 
@@ -174,6 +191,29 @@ export default function HomeScreen() {
         <div style={card}><p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "var(--ink)" }}>{insight.suggestion}</p></div>
       )}
 
+      {/* co-parenting invite — the feature lives in Settings, this is its front door */}
+      {inviteBanner && !sample && (
+        <div style={{ ...card, background: "var(--rose-soft)", border: "1px solid rgba(232,100,143,0.3)", position: "relative" }}>
+          <button onClick={dismissInvite} aria-label="close" style={{
+            position: "absolute", top: 10, right: 12, background: "none", border: "none",
+            cursor: "pointer", color: "#c24a73", fontSize: 18, lineHeight: 1, padding: 4,
+          }}>×</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <CuteIcon name="misc-coparent" size={46} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 2 }}>{t.family.title}</div>
+              <div style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.5 }}>{t.family.homeBanner}</div>
+            </div>
+          </div>
+          <button onClick={() => navigate("/settings")} style={{
+            marginTop: 12, width: "100%", padding: "12px 16px", borderRadius: 999, border: "none",
+            background: "linear-gradient(135deg, #ee7aa0 0%, #e8648f 55%, #d9567f 100%)",
+            color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit",
+            boxShadow: "0 8px 22px rgba(232,100,143,0.3)",
+          }}>{t.family.invite}</button>
+        </div>
+      )}
+
       {/* weekly reminder opt-in (only after the first record, native app only) */}
       {askVisible && (
         <div style={{ ...card, background: "var(--lav-soft)", border: "1px solid rgba(140,134,230,0.3)" }}>
@@ -253,7 +293,11 @@ export default function HomeScreen() {
                   const max = Math.max(...vals);
                   return (
                     <tr key={k}>
-                      <td style={{ padding: "8px 4px", color: "var(--ink-2)", borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" }}>{t.categories[k]}</td>
+                      <td style={{ padding: "8px 4px", color: "var(--ink-2)", borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <CuteIcon name={`cat-${k.toLowerCase()}`} size={22} />{t.categories[k]}
+                        </span>
+                      </td>
                       {children.map((c, i) => {
                         const v = vals[i];
                         const lead = max > 0 && v === max;

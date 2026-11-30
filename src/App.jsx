@@ -5,6 +5,7 @@ import { setDataUid } from "./lib/family";
 import { doc, getDoc, updateDoc, collection, getDocs } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { LanguageProvider, useLanguage } from "./hooks/useLanguage";
+import CuteIcon from "./components/CuteIcon";
 import { seedMarketingData } from "./seedMarketingData";
 import LoginScreen from "./screens/LoginScreen";
 import DashboardScreen from "./screens/DashboardScreen";
@@ -79,45 +80,10 @@ const css = `
 
 `;
 
+const NAV_ICON = { dashboard: "tab-family", kids: "tab-kids", log: "tab-records", ai: "tab-coach" };
+
 function NavIcon({ tab, active }) {
-  const color = active ? tab.activeColor : "#9a93ad";
-  const size = 26;
-
-  if (tab.id === "dashboard") return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <rect x="3" y="3" width="8" height="8" rx="2.5" fill={color}/>
-      <rect x="13" y="3" width="8" height="8" rx="2.5" fill={color} opacity="0.6"/>
-      <rect x="3" y="13" width="8" height="8" rx="2.5" fill={color} opacity="0.6"/>
-      <rect x="13" y="13" width="8" height="8" rx="2.5" fill={color}/>
-    </svg>
-  );
-
-  if (tab.id === "kids") return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <circle cx="8.5" cy="7" r="3" fill={color}/>
-      <path d="M2 20v-1a6.5 6.5 0 0113 0v1" stroke={color} strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="18" cy="9" r="2.2" fill={color} opacity="0.65"/>
-      <path d="M21.5 20v-1a4 4 0 00-3.5-3.97" stroke={color} strokeWidth="2" strokeLinecap="round" opacity="0.65"/>
-    </svg>
-  );
-
-  if (tab.id === "log") return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <rect x="2" y="7" width="20" height="14" rx="3" stroke={color} strokeWidth="2"/>
-      <circle cx="12" cy="14" r="3.5" fill={color}/>
-      <path d="M8.5 7l1.3-3h4.4l1.3 3" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-      <circle cx="18.5" cy="10" r="1" fill={color}/>
-    </svg>
-  );
-
-  if (tab.id === "ai") return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path d="M12 2l2.2 6.6L21 10l-6.8 2-2.2 6.6L9.8 12 3 10l6.8-2L12 2z" fill={color}/>
-      <path d="M19.5 15.5l1 3 2 .5-2 1-1 2.5-1-2-2-1 2-.5 1-3.5z" fill={color} opacity="0.55"/>
-    </svg>
-  );
-
-  return null;
+  return <CuteIcon name={NAV_ICON[tab.id]} size={30} dim={!active} />;
 }
 
 function LangToggle() {
