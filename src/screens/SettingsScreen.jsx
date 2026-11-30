@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { reminderSupported, reminderEnabled, enableWeeklyReminder, disableWeeklyReminder, markReminderAsked } from "../lib/notifications";
 import { useNavigate } from "react-router-dom";
-import { collection, getDocs, deleteDoc, doc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import {
   deleteUser, reauthenticateWithCredential, reauthenticateWithPopup,
-  GoogleAuthProvider, EmailAuthProvider,
+  GoogleAuthProvider, EmailAuthProvider, linkWithPopup, linkWithCredential,
 } from "firebase/auth";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
@@ -175,6 +175,7 @@ export default function SettingsScreen() {
         )}
 
         {/* Co-parenting: share one family record with your partner */}
+        {auth.currentUser?.isAnonymous && <LinkAccountCard />}
         <FamilyCard />
 
         {/* About */}
@@ -269,6 +270,58 @@ export default function SettingsScreen() {
         </div>
 
       </div>
+    </div>
+  );
+}
+
+
+// 둘러보기(익명) 모드에서만 보이는 계정 연결 카드. Google을 연결하면 같은 uid가
+// 정식 계정이 되어 지금까지의 기록이 전부 그대로 유지된다.
+function LinkAccountCard() {
+  const { t } = useLanguage();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const link = async () => {
+    setBusy(true); setError("");
+    try {
+      if (Capacitor.isNativePlatform()) {
+        const res = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+        const idToken = res.credential?.idToken;
+        if (!idToken) throw new Error("no-id-token");
+        await linkWithCredential(auth.currentUser, GoogleAuthProvider.credential(idToken));
+      } else {
+        await linkWithPopup(auth.currentUser, googleProvider);
+      }
+      const u = auth.currentUser;
+      await updateDoc(doc(db, "users", u.uid), {
+        email: u.email || null, displayName: u.displayName || "", photoURL: u.photoURL || "",
+      }).catch(() => {});
+      window.location.reload();
+    } catch (e) {
+      const code = e?.code || "";
+      setError(code.includes("credential-already-in-use") || code.includes("email-already-in-use")
+        ? t.linkAccount.conflict : t.linkAccount.failed);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div style={{
+      border: "1px solid rgba(255,255,255,0.95)", borderRadius: 24, padding: 22, marginBottom: 16,
+      background: "var(--rose-soft)", boxShadow: "0 8px 32px rgba(140,134,230,0.1)",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 20, fontWeight: 700, color: "#2b2540", marginBottom: 8 }}>
+        ✨ {t.linkAccount.title}
+      </div>
+      <div style={{ fontSize: 15, color: "#5b4899", lineHeight: 1.65, marginBottom: 14 }}>{t.linkAccount.sub}</div>
+      <button onClick={link} disabled={busy} style={{
+        width: "100%", padding: "13px 16px", borderRadius: 999, border: "none", cursor: "pointer",
+        background: "linear-gradient(135deg, #ee7aa0 0%, #e8648f 55%, #d9567f 100%)",
+        color: "#fff", fontWeight: 700, fontSize: 15.5, fontFamily: "inherit",
+        boxShadow: "0 8px 22px rgba(232,100,143,0.3)", opacity: busy ? 0.6 : 1,
+      }}>{t.linkAccount.google}</button>
+      {error && <div style={{ fontSize: 14, color: "#a53a5f", marginTop: 10, lineHeight: 1.55 }}>{error}</div>}
     </div>
   );
 }

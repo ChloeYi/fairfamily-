@@ -103,6 +103,14 @@ export default {
     },
   },
 
+  linkAccount: {
+    title: "계정 연결",
+    sub: "지금은 둘러보기 모드예요. 계정을 연결하면 기록이 안전하게 보관되고 다른 기기에서도 열 수 있어요.",
+    google: "Google로 계정 연결",
+    conflict: "이미 가입된 Google 계정이에요. 아래에서 로그아웃한 뒤 그 계정으로 로그인해 주세요.",
+    failed: "계정 연결에 실패했어요. 다시 시도해 주세요.",
+  },
+
   settings: {
     subtitle: "설정 & 사용법",
     title: "설정",
@@ -149,6 +157,8 @@ export default {
   },
 
   login: {
+    guest: "그냥 바로 시작하기",
+    guestNote: "가입 없이 써볼 수 있어요. 나중에 설정에서 계정을 연결하면 기록이 안전하게 보관돼요.",
     tagline: "모든 아이는 평등한 사랑을 받을 자격이 있어요",
     google: "Google로 계속하기",
     apple: "Apple로 계속하기",

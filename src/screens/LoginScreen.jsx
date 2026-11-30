@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signInWithPopup, signInWithCredential, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { signInWithPopup, signInWithCredential, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously } from "firebase/auth";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
@@ -40,6 +40,19 @@ export default function LoginScreen() {
   const [showEmail, setShowEmail] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // 가입 없이 바로 시작: 익명 계정. 기록은 전부 이 uid로 쌓이고, 나중에
+  // 설정에서 Google을 연결하면 같은 uid가 정식 계정이 되어 기록이 그대로 남는다.
+  const handleGuest = async () => {
+    setError(""); setLoading(true);
+    try {
+      const result = await signInAnonymously(auth);
+      await saveUserToFirestore(result.user);
+    } catch (e) {
+      setError(t.login.signInFailed);
+      setLoading(false);
+    }
+  };
 
   const handleGoogle = async () => {
     setError(""); setLoading(true);
@@ -136,7 +149,18 @@ export default function LoginScreen() {
       </div>
 
       <div style={{ width: "100%", maxWidth: 340, animation: "fadeUp 0.6s 0.15s ease both", opacity: 0 }}>
-        <button onClick={handleGoogle} disabled={loading} style={{ ...primaryBtn, opacity: loading ? 0.6 : 1 }}>
+        <button onClick={handleGuest} disabled={loading} style={{ ...primaryBtn, opacity: loading ? 0.6 : 1 }}>
+          ✨ {t.login.guest}
+        </button>
+        <div style={{ fontSize: 13, color: "var(--ink-2)", textAlign: "center", margin: "10px 2px 16px", lineHeight: 1.6 }}>
+          {t.login.guestNote}
+        </div>
+
+        <button onClick={handleGoogle} disabled={loading} style={{
+          ...primaryBtn, opacity: loading ? 0.6 : 1,
+          background: "rgba(255,255,255,0.9)", color: "var(--ink)",
+          border: "1px solid rgba(217,86,127,0.3)", boxShadow: "0 4px 14px rgba(140,134,230,0.12)",
+        }}>
           <span style={{ width: 28, height: 28, borderRadius: "50%", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>

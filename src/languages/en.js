@@ -103,6 +103,14 @@ export default {
     },
   },
 
+  linkAccount: {
+    title: "Link an account",
+    sub: "You're in guest mode. Link an account to keep your records safe and open them on other devices.",
+    google: "Link with Google",
+    conflict: "That Google account already exists. Log out below, then sign in with it.",
+    failed: "Couldn't link the account. Please try again.",
+  },
+
   settings: {
     subtitle: "Settings & Guide",
     title: "Settings",
@@ -149,6 +157,8 @@ export default {
   },
 
   login: {
+    guest: "Start right away",
+    guestNote: "Try it without signing up. Link an account later in Settings to keep your records safe.",
     tagline: "Every child deserves equal love",
     google: "Continue with Google",
     apple: "Continue with Apple",

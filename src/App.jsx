@@ -270,7 +270,7 @@ export default function App() {
         <style>{css}</style>
         <AppChrome user={user} onboardingDone={onboardingDone} />
         <Routes>
-          <Route path="/" element={<Navigate to={user ? (onboardingDone ? "/dashboard" : "/start") : "/login"} replace />} />
+          <Route path="/" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
 
           {/* Old intro / onboarding screens are retired: send everyone straight to the start. */}
           <Route path="/welcome" element={<Navigate to="/" replace />} />
