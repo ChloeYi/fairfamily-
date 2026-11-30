@@ -29,7 +29,10 @@
     },
     {
       "src": "/app(?:/.*)?",
-      "dest": "/app/index.html"
+      "dest": "/app/index.html",
+      "headers": {
+        "Cache-Control": "no-store"
+      }
     },
     {
       "src": "/.*",
