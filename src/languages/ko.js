@@ -375,7 +375,7 @@ export default {
     },
     smartDefaultKidNote: "'우리 아이'로 저장했어요. 아이들 탭에서 이름과 생일을 넣어주세요.",
     daysAgo: (n) => (n === 1 ? "어제" : n === 2 ? "그저께" : `${n}일 전`),
-    voiceHint: "🎤 키보드의 마이크를 누르고 말해도 돼요! 말하는 대로 AI가 쏙쏙 정리해 줄게요 ✨",
+    voiceHint: "키보드의 마이크를 누르고 말해도 돼요! 말하는 대로 AI가 쏙쏙 정리해 줄게요",
     smartAnalyze: "AI로 정리",
     smartAnalyzing: "AI가 정리하는 중...",
     smartNone: "기록할 내용을 못 찾았어요. 다시 적어보세요.",
