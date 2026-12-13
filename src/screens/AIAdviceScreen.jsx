@@ -165,7 +165,7 @@ Return ONLY valid JSON with no markdown, no code fences, no explanation.` }],
       const parsed = parseJSON(textOf(message));
       setInsights(parsed.map(ins => ({ ...ins, child: children[ins.childIndex] || children[0] })));
     } catch (e) {
-      if (e instanceof DailyLimitError) { setLimitHit({ limit: e.limit }); setInsights(null); return; }
+      if (e instanceof DailyLimitError) { setLimitHit({ limit: e.limit, reason: e.reason, plan: e.plan }); setInsights(null); return; }
       console.error("AI insights error:", e);
       setInsights([{ urgent: false, child: children[0],
         title: lang === "ko" ? "잠시 연결이 안 돼요" : "Temporary connection problem",
@@ -191,7 +191,7 @@ ${langInstruction}` }],
       stream.on("text", text => setResponse(prev => prev + text));
       await stream.finalMessage();
     } catch (e) {
-      if (e instanceof DailyLimitError) { setLimitHit({ limit: e.limit }); setSelectedPrompt(null); return; }
+      if (e instanceof DailyLimitError) { setLimitHit({ limit: e.limit, reason: e.reason, plan: e.plan }); setSelectedPrompt(null); return; }
       console.error("Ask AI error:", e);
       setResponse(lang === "ko" ? "잠시 연결이 원활하지 않아요. 몇 초 후 다시 시도해 주세요." : "The connection is briefly unavailable. Please try again in a few seconds.");
     } finally { setLoading(false); }
@@ -203,7 +203,7 @@ ${langInstruction}` }],
       fontFamily: "'DM Sans', sans-serif", color: "#2b2540",
       paddingBottom: 90, position: "relative", zIndex: 1,
     }}>
-      <LimitModal open={!!limitHit} limit={limitHit?.limit} onClose={() => setLimitHit(null)} />
+      <LimitModal open={!!limitHit} limit={limitHit?.limit} reason={limitHit?.reason} plan={limitHit?.plan} onClose={() => setLimitHit(null)} />
       <style>{css}</style>
 
       {/* Header */}

@@ -17,7 +17,22 @@ const MAX_MESSAGES = 20;
 
 // Free-tier daily limits per user (Korea time). The app sends `feature` with
 // each call; anything unknown counts as "advice" (the expensive one).
-const DAILY_LIMITS = { advice: 3, scan: 10 };
+// Daily limits per plan. "free" is checked first; only when a user is past the
+// free limit do we ask RevenueCat whether they hold a paid plan.
+//   free     advice 3  / scan 10
+//   annual   advice 5  / scan 50
+//   lifetime advice 1  / scan 50   (lifetime keeps advice light on purpose: AI costs recur)
+const PLAN_LIMITS = {
+  free: { advice: 3, scan: 10 },
+  annual: { advice: 5, scan: 50 },
+  lifetime: { advice: 1, scan: 50 },
+};
+// Emergency brake for the whole service per day (all users together), so a bug
+// or abuse can never run up an unbounded bill. Override with env vars.
+const GLOBAL_DAILY_CAP = {
+  advice: Number(process.env.GLOBAL_ADVICE_CAP) || 400, // ~ $5/day at ~$0.012 per call
+  scan: Number(process.env.GLOBAL_SCAN_CAP) || 5000,
+};
 
 // Usage counters live in Firestore at aiUsage/{uid}_{YYYY-MM-DD}_{feature},
 // written with a service account so users can't reset them.
@@ -103,6 +118,38 @@ async function bumpUsage(projectId, uid, feature) {
   }
 }
 
+// Paid-plan lookup through RevenueCat's REST API. The app logs in to RevenueCat
+// with the Firebase uid as app user id, so this is keyed by the same uid.
+// Vercel env var: REVENUECAT_SECRET_KEY (secret API key, "sk_...").
+// Entitlement identifier in RevenueCat must be "pro".
+const planCache = new Map(); // uid → { plan, at }
+async function paidPlan(uid) {
+  const key = process.env.REVENUECAT_SECRET_KEY;
+  if (!key) return null;
+  const hit = planCache.get(uid);
+  if (hit && hit.plan && Date.now() - hit.at < 5 * 60 * 1000) return hit.plan; // cache only positives
+  try {
+    const r = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(uid)}`, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (!r.ok) throw new Error(`revenuecat ${r.status}`);
+    const j = await r.json();
+    const ent = j.subscriber?.entitlements?.pro;
+    let plan = null;
+    if (ent) {
+      const exp = ent.expires_date ? Date.parse(ent.expires_date) : null;
+      if (exp === null || exp > Date.now()) {
+        plan = String(ent.product_identifier || "").includes("lifetime") ? "lifetime" : "annual";
+      }
+    }
+    if (plan) { planCache.set(uid, { plan, at: Date.now() }); if (planCache.size > 5000) planCache.clear(); }
+    return plan;
+  } catch (e) {
+    console.error("plan lookup failed", e.message);
+    return null; // on error treat as free
+  }
+}
+
 // Firebase ID tokens are RS256 JWTs signed by Google's securetoken service.
 const FIREBASE_JWKS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -119,7 +166,7 @@ function setCors(res) {
 }
 
 // Verifies signature, issuer, audience and expiry of a Firebase ID token.
-// Returns the user's uid, or null if the token is missing/invalid/expired.
+// Returns { uid, anonymous }, or null if the token is missing/invalid/expired.
 async function verifyFirebaseToken(idToken, projectId) {
   if (!idToken) return null;
   const { createRemoteJWKSet, jwtVerify } = await import("jose");
@@ -130,7 +177,8 @@ async function verifyFirebaseToken(idToken, projectId) {
       audience: projectId,
       algorithms: ["RS256"],
     });
-    return typeof payload.sub === "string" && payload.sub ? payload.sub : null;
+    if (typeof payload.sub !== "string" || !payload.sub) return null;
+    return { uid: payload.sub, anonymous: payload.firebase?.sign_in_provider === "anonymous" };
   } catch {
     return null;
   }
@@ -147,8 +195,12 @@ module.exports = async function handler(req, res) {
   }
 
   const idToken = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  const uid = await verifyFirebaseToken(idToken, projectId);
-  if (!uid) return res.status(401).json({ error: "unauthorized" });
+  const who = await verifyFirebaseToken(idToken, projectId);
+  if (!who) return res.status(401).json({ error: "unauthorized" });
+  const { uid } = who;
+  // AI needs a real account (Google/Apple/email): limits and purchases attach to it.
+  // Guests would get fresh free quota every time they reinstall.
+  if (who.anonymous) return res.status(403).json({ error: "login_required" });
 
   let body;
   try {
@@ -163,8 +215,18 @@ module.exports = async function handler(req, res) {
   }
 
   const used = await bumpUsage(projectId, uid, feature);
-  if (used != null && used > DAILY_LIMITS[feature]) {
-    return res.status(429).json({ error: "daily_limit", feature, limit: DAILY_LIMITS[feature] });
+  let plan = "free";
+  if (used != null && used > PLAN_LIMITS.free[feature]) {
+    plan = (await paidPlan(uid)) || "free";
+    const limit = PLAN_LIMITS[plan][feature];
+    if (used > limit) {
+      return res.status(429).json({ error: "daily_limit", feature, limit, plan });
+    }
+  }
+  const total = await bumpUsage(projectId, "_global", feature);
+  if (total != null && total > GLOBAL_DAILY_CAP[feature]) {
+    console.error("GLOBAL DAILY CAP HIT", feature, total);
+    return res.status(429).json({ error: "service_busy" });
   }
 
   client ||= new Anthropic(); // reads ANTHROPIC_API_KEY
@@ -175,6 +237,8 @@ module.exports = async function handler(req, res) {
       messages,
       metadata: { user_id: uid },
     });
+    // Token usage goes to the Vercel logs so real per-call cost can be measured.
+    console.log("ai-usage", JSON.stringify({ feature, plan, in: message.usage?.input_tokens, out: message.usage?.output_tokens }));
     return res.status(200).json({ content: message.content });
   } catch (e) {
     if (e instanceof Anthropic.BadRequestError) {

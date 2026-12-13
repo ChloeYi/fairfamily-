@@ -14,17 +14,22 @@ const API_BASE = (process.env.REACT_APP_API_BASE || FALLBACK_API_BASE).replace(/
 // forever. Generous because real AI responses can take tens of seconds.
 const REQUEST_TIMEOUT_MS = 60000;
 
-// Thrown when the free daily AI limit is used up (server answers 429 daily_limit).
+// Thrown when the server refuses an AI call for a plan reason:
+//   reason "limit" → today's allowance is used up (plan = "free" | "annual" | "lifetime")
+//   reason "login" → guests can't use AI; they need a real account
+//   reason "busy"  → the service-wide daily safety cap was hit
 export class DailyLimitError extends Error {
-  constructor(feature, limit) {
+  constructor(feature, limit, reason = "limit", plan = "free") {
     super("daily-limit");
     this.name = "DailyLimitError";
     this.feature = feature;
     this.limit = limit;
+    this.reason = reason;
+    this.plan = plan;
   }
 }
 
-// feature: "advice" (AI advice, 3/day free) or "scan" (photo/text logging, 10/day free)
+// feature: "advice" (AI advice) or "scan" (photo/text logging). Daily limits depend on the plan; see api/claude.js.
 async function create({ messages, max_tokens, feature = "advice" }) {
   const user = auth.currentUser;
   if (!user) throw new Error("not-signed-in");
@@ -38,9 +43,11 @@ async function create({ messages, max_tokens, feature = "advice" }) {
       body: JSON.stringify({ messages, max_tokens, feature }),
       signal: controller.signal,
     });
-    if (res.status === 429) {
+    if (res.status === 429 || res.status === 403) {
       const j = await res.json().catch(() => ({}));
-      if (j.error === "daily_limit") throw new DailyLimitError(j.feature || feature, j.limit);
+      if (j.error === "daily_limit") throw new DailyLimitError(j.feature || feature, j.limit, "limit", j.plan || "free");
+      if (j.error === "login_required") throw new DailyLimitError(feature, 0, "login");
+      if (j.error === "service_busy") throw new DailyLimitError(feature, 0, "busy");
     }
     if (!res.ok) throw new Error(`claude-proxy-${res.status}`);
     return await res.json(); // { content: [{ type: "text", text }] } — same shape as the SDK

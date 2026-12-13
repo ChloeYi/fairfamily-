@@ -263,7 +263,7 @@ export default function PhotoLogScreen() {
       if (parsed.category && CATEGORY_KEYS.includes(parsed.category)) setLogType(parsed.category);
       setScannedText(t.photoLog.detected(parsed.desc, parsed.amount ? String(parsed.amount).replace(/[^0-9.]/g, "") : ""));
     } catch (err) {
-      if (err instanceof DailyLimitError) { setLimitHit({ limit: err.limit }); setScannedText(""); return; }
+      if (err instanceof DailyLimitError) { setLimitHit({ limit: err.limit, reason: err.reason, plan: err.plan }); setScannedText(""); return; }
       console.error("Vision scan error:", err);
       setScannedText(t.photoLog.couldntRead);
     } finally { setScanning(false); }
@@ -426,7 +426,7 @@ export default function PhotoLogScreen() {
         });
       setBulkResult(entries);
     } catch (err) {
-      if (err instanceof DailyLimitError) { setLimitHit({ limit: err.limit }); return; }
+      if (err instanceof DailyLimitError) { setLimitHit({ limit: err.limit, reason: err.reason, plan: err.plan }); return; }
       console.error("Bulk parse error:", err);
       setSaveError(t.photoLog.couldntRead);
     } finally { setBulkBusy(false); }
@@ -497,7 +497,7 @@ export default function PhotoLogScreen() {
       paddingBottom: 90, position: "relative", zIndex: 1,
     }}>
       <style>{css}</style>
-      <LimitModal open={!!limitHit} limit={limitHit?.limit} onClose={() => setLimitHit(null)} />
+      <LimitModal open={!!limitHit} limit={limitHit?.limit} reason={limitHit?.reason} plan={limitHit?.plan} onClose={() => setLimitHit(null)} />
 
       {/* Centered calendar popup */}
       {showCal && (() => {
