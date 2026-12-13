@@ -725,6 +725,11 @@ export default function PhotoLogScreen() {
               onChange={e => setBulkText(e.target.value)}
               placeholder={t.photoLog.smartPlaceholder(children.map(c => c.name))} rows={5} autoFocus
               style={{ resize: "none", lineHeight: 1.7 }} />
+            <div style={{
+              display: "inline-block", margin: "2px 0 14px", padding: "8px 14px", borderRadius: 16,
+              background: "rgba(255,255,255,0.7)", border: "1px dashed rgba(232,100,143,0.4)",
+              color: "#8a4a68", fontSize: 13.5, lineHeight: 1.5, fontWeight: 600,
+            }}>{t.photoLog.voiceHint}</div>
             <button onClick={runBulkParse} disabled={bulkBusy || !bulkText.trim()} style={{
               width: "100%", padding: "15px", borderRadius: 16, border: "none",
               background: bulkBusy || !bulkText.trim() ? "rgba(255,61,146,0.12)" : "linear-gradient(135deg, #FF3D92, #FF7AB6)",

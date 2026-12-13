@@ -370,6 +370,7 @@ export default {
     smartNewKidsNote: (names) => `Added ${names.join(", ")} to your family. Add a birthday in the Kids tab to unlock age comparisons.`,
     smartDefaultKidNote: "Saved under 'My child'. Add their name and birth year in the Kids tab.",
     daysAgo: (n) => (n === 1 ? "Yesterday" : `${n} days ago`),
+    voiceHint: "🎤 Tap the mic on your keyboard and just talk! AI will tidy it up for you ✨",
     smartAnalyze: "Sort with AI",
     smartAnalyzing: "AI is sorting...",
     smartNone: "Couldn't find anything to log. Try rephrasing.",
