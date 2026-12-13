@@ -62,6 +62,10 @@ service cloud.firestore {
       allow read, write: if request.auth != null && me() == userId;
     }
 
+    // iap/{uid}, iapTx/{id} (결제 기록)도 같은 이유로 규칙을 두지 않습니다.
+    // 서버(api/iap.js)만 쓰고 api/claude.js 만 읽습니다. 사용자가 스스로
+    // 유료 플랜을 적어 넣을 수 없게 하기 위해서입니다.
+
     // familyInvites/{code} 와 familyJoinAttempts/{uid} 에는 일부러 규칙을
     // 두지 않습니다. 규칙이 없으면 클라이언트는 아예 접근할 수 없고,
     // 서비스 계정으로 도는 api/family.js 만 읽고 쓸 수 있습니다.

@@ -18,7 +18,7 @@ const MAX_MESSAGES = 20;
 // Free-tier daily limits per user (Korea time). The app sends `feature` with
 // each call; anything unknown counts as "advice" (the expensive one).
 // Daily limits per plan. "free" is checked first; only when a user is past the
-// free limit do we ask RevenueCat whether they hold a paid plan.
+// free limit do we look up whether they hold a paid plan (Firestore iap/{uid}).
 //   free     advice 3  / scan 10
 //   annual   advice 5  / scan 50
 //   lifetime advice 1  / scan 50   (lifetime keeps advice light on purpose: AI costs recur)
@@ -118,30 +118,26 @@ async function bumpUsage(projectId, uid, feature) {
   }
 }
 
-// Paid-plan lookup through RevenueCat's REST API. The app logs in to RevenueCat
-// with the Firebase uid as app user id, so this is keyed by the same uid.
-// Vercel env var: REVENUECAT_SECRET_KEY (secret API key, "sk_...").
-// Entitlement identifier in RevenueCat must be "pro".
-const planCache = new Map(); // uid → { plan, at }
-async function paidPlan(uid) {
-  const key = process.env.REVENUECAT_SECRET_KEY;
-  if (!key) return null;
+// Paid-plan lookup. api/iap.js verifies Apple's signed transaction and stores the
+// plan in Firestore at iap/{uid}; here we only read it (service account, so users
+// can't write it themselves). Annual plans count only until their expiry time.
+const planCache = new Map(); // uid -> { plan, at }
+async function paidPlan(uid, projectId) {
+  const sa = serviceAccount();
+  if (!sa) return null;
   const hit = planCache.get(uid);
   if (hit && hit.plan && Date.now() - hit.at < 5 * 60 * 1000) return hit.plan; // cache only positives
   try {
-    const r = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(uid)}`, {
-      headers: { Authorization: `Bearer ${key}` },
-    });
-    if (!r.ok) throw new Error(`revenuecat ${r.status}`);
-    const j = await r.json();
-    const ent = j.subscriber?.entitlements?.pro;
+    const token = await googleAccessToken(sa);
+    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/iap/${encodeURIComponent(uid)}`;
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`firestore ${r.status}`);
+    const f = (await r.json()).fields || {};
+    const kind = f.plan?.stringValue;
     let plan = null;
-    if (ent) {
-      const exp = ent.expires_date ? Date.parse(ent.expires_date) : null;
-      if (exp === null || exp > Date.now()) {
-        plan = String(ent.product_identifier || "").includes("lifetime") ? "lifetime" : "annual";
-      }
-    }
+    if (kind === "lifetime") plan = "lifetime";
+    else if (kind === "annual" && Number(f.expiresMs?.integerValue || 0) > Date.now()) plan = "annual";
     if (plan) { planCache.set(uid, { plan, at: Date.now() }); if (planCache.size > 5000) planCache.clear(); }
     return plan;
   } catch (e) {
@@ -217,7 +213,7 @@ module.exports = async function handler(req, res) {
   const used = await bumpUsage(projectId, uid, feature);
   let plan = "free";
   if (used != null && used > PLAN_LIMITS.free[feature]) {
-    plan = (await paidPlan(uid)) || "free";
+    plan = (await paidPlan(uid, projectId)) || "free";
     const limit = PLAN_LIMITS[plan][feature];
     if (used > limit) {
       return res.status(429).json({ error: "daily_limit", feature, limit, plan });

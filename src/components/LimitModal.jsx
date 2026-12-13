@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../hooks/useLanguage";
-import { purchasesAvailable, loadPlans, buy, restore } from "../lib/purchases";
+import { purchasesAvailable, loadPlans, buy, restore, syncPurchases } from "../lib/purchases";
 
 // Shown when an AI call is refused. Three situations (`reason`):
 //   "limit" → today's allowance is used up. On the iOS app, a free user sees the
@@ -108,8 +108,12 @@ export default function LimitModal({ open, onClose, limit, reason = "limit", pla
     if (!showPlans) return;
     let alive = true;
     setState("loading"); setMsg(""); setPlans(null);
-    loadPlans()
-      .then((p) => { if (!alive) return; setPlans(p); setState("idle"); if (!p) setMsg(c.plansFail); })
+    // A renewed or restored purchase may not have reached the server yet: sync first.
+    syncPurchases()
+      .then((paid) => {
+        if (paid) { if (alive) { setState("done"); setMsg(c.restored); } return null; }
+        return loadPlans().then((p) => { if (!alive) return; setPlans(p); setState("idle"); if (!p) setMsg(c.plansFail); });
+      })
       .catch(() => { if (alive) { setState("idle"); setMsg(c.plansFail); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
