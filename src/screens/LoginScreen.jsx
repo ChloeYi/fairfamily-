@@ -47,10 +47,26 @@ export default function LoginScreen() {
   const handleGuest = async () => {
     setError(""); setLoading(true);
     try {
-      const result = await signInAnonymously(auth);
-      await saveUserToFirestore(result.user);
+      const withTimeout = (p, ms, label) => Promise.race([
+        p,
+        new Promise((_, rej) => setTimeout(() => rej(new Error(`${label}-timeout-${ms}ms`)), ms)),
+      ]);
+      const result = await withTimeout(signInAnonymously(auth), 15000, "anon-signin");
+      // Firestore 저장은 로그인 자체를 막지 않도록 fire-and-forget으로 돌린다 —
+      // 일부 환경(iOS 시뮬레이터 등)에서 Firestore 클라이언트의 첫 네트워크
+      // 초기화가 느리거나 멈추는 경우가 있어서, 로그인 흐름이 그것 때문에
+      // 막히면 안 된다. 실패해도 onAuthStateChanged가 이미 로그인 상태로
+      // 화면을 넘긴 뒤이므로 앱 사용에는 지장이 없고, 다음 접속 때 다시
+      // 시도된다(saveUserToFirestore가 getDoc으로 exists 체크 후에만 쓰기
+      // 때문에 멱등적).
+      withTimeout(saveUserToFirestore(result.user), 10000, "save-user").catch((e) => {
+        console.error("saveUserToFirestore background error:", e);
+      });
+      setLoading(false);
+      // onAuthStateChanged in App.jsx will swap the screen.
     } catch (e) {
-      setError(t.login.signInFailed);
+      console.error("Guest sign-in error:", e);
+      setError(`${t.login.signInFailed} (${e?.code || e?.message || "unknown"})`);
       setLoading(false);
     }
   };

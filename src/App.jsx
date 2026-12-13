@@ -184,56 +184,94 @@ export default function App() {
 
   // 🛠️ 파이어베이스 인증 리스너로 통합하여 안전하게 처리하는 부분
   useEffect(() => {
+    // iOS WKWebView에서 Firebase Auth의 IndexedDB 영속성 초기화가 멈추는 경우를 대비한
+    // 안전장치: 8초 안에 onAuthStateChanged가 한 번도 안 불리면 로그아웃 상태로 간주하고 넘어간다.
+    // 🛠️ 중요: 이 플래그는 "초기 로딩 1회"만 가드한다 — signInAnonymously 등으로
+    // 로그인 상태가 바뀔 때마다 onAuthStateChanged는 계속 다시 불려야 하므로,
+    // 이후 호출들까지 막아버리면 로그인해도 화면이 영원히 안 넘어간다(실제로 이게
+    // 발생했던 버그). 초기 1회만 failSafe와 경쟁하고, 그 다음부터는 매번 정상 처리.
+    let initialResolved = false;
+    const failSafe = setTimeout(() => {
+      if (!initialResolved) {
+        initialResolved = true;
+        console.warn("⚠️ onAuthStateChanged 응답 없음 — 8초 타임아웃으로 로그인 화면으로 진행");
+        setAuthLoading(false);
+      }
+    }, 8000);
+
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!initialResolved) {
+        initialResolved = true;
+        clearTimeout(failSafe);
+      }
       if (firebaseUser) {
         const uid = firebaseUser.uid;
-        
-        // 1. 온보딩 상태 확인 + 공동육아(가족 공유) 데이터 소유자 확인
-        const snap = await getDoc(doc(db, "users", uid));
-        const profile = snap.exists() ? snap.data() : {};
-        // 파트너의 가족에 참여했다면 dataUid가 파트너(소유자) uid를 가리킴
-        const ownerUid = profile.dataUid && profile.dataUid !== uid ? profile.dataUid : uid;
-        setDataUid(ownerUid);
-        // 참여한 사람은 소유자의 아이를 그대로 보므로 온보딩을 건너뜀
-        let done = ownerUid !== uid || profile.onboardingComplete === true;
-        if (!done) {
-          // Existing accounts that already have a child skip the first-child step.
-          try {
-            const kids = await getDocs(collection(db, "users", ownerUid, "children"));
-            if (!kids.empty) {
-              done = true;
-              updateDoc(doc(db, "users", uid), { onboardingComplete: true }).catch(() => {});
-            }
-          } catch (e) { /* ignore */ }
-        }
-        setOnboardingDone(done);
-        setUser(firebaseUser);
 
-        // 2. 안전한 노란색 컬러 마이그레이션 실행
-        if (!localStorage.getItem("yellowColorsMigrated")) {
+        // 🛠️ 화면 전환을 Firestore 응답에 걸지 않는다 — 시뮬레이터에서 getDoc이
+        // 멈추는 문제가 있어서, 여기서 await하면 로그인 후 화면이 영원히 안 넘어간다.
+        // 일단 로그인된 것으로 보여주고(기본값: 온보딩 필요/본인 소유), 프로필·온보딩
+        // 상태는 Firestore가 응답하는 대로 백그라운드에서 갱신한다.
+        setDataUid(uid);
+        setOnboardingDone(false);
+        setUser(firebaseUser);
+        setAuthLoading(false);
+
+        (async () => {
           try {
-            const OLD_YELLOWS = ["#F59E0B", "#FFE66D", "#D97706", "#FF9F43", "#EAB308", "#FCD34D", "#FDE68A"];
-            const childSnap = await getDocs(collection(db, "users", uid, "children"));
-            
-            // 안전한 동기식 처리를 위해 for...of 루프 사용
-            for (const d of childSnap.docs) {
-              if (OLD_YELLOWS.includes(d.data().color)) {
-                await updateDoc(doc(db, "users", uid, "children", d.id), { color: "#3B82F6" });
-              }
+            // 1. 온보딩 상태 확인 + 공동육아(가족 공유) 데이터 소유자 확인
+            const snap = await getDoc(doc(db, "users", uid));
+            const profile = snap.exists() ? snap.data() : {};
+            // 파트너의 가족에 참여했다면 dataUid가 파트너(소유자) uid를 가리킴
+            const ownerUid = profile.dataUid && profile.dataUid !== uid ? profile.dataUid : uid;
+            setDataUid(ownerUid);
+            // 참여한 사람은 소유자의 아이를 그대로 보므로 온보딩을 건너뜀
+            let done = ownerUid !== uid || profile.onboardingComplete === true;
+            if (!done) {
+              // Existing accounts that already have a child skip the first-child step.
+              try {
+                const kids = await getDocs(collection(db, "users", ownerUid, "children"));
+                if (!kids.empty) {
+                  done = true;
+                  updateDoc(doc(db, "users", uid), { onboardingComplete: true }).catch(() => {});
+                }
+              } catch (e) { /* ignore */ }
             }
-            localStorage.setItem("yellowColorsMigrated", "true");
-          } catch (migrateError) {
-            console.error("컬러 마이그레이션 실패:", migrateError);
+            setOnboardingDone(done);
+          } catch (e) {
+            console.error("프로필/온보딩 상태 로드 실패 (백그라운드):", e);
           }
+        })();
+
+        // 2. 안전한 노란색 컬러 마이그레이션 실행 (역시 화면 전환을 막지 않도록 백그라운드)
+        if (!localStorage.getItem("yellowColorsMigrated")) {
+          (async () => {
+            try {
+              const OLD_YELLOWS = ["#F59E0B", "#FFE66D", "#D97706", "#FF9F43", "#EAB308", "#FCD34D", "#FDE68A"];
+              const childSnap = await getDocs(collection(db, "users", uid, "children"));
+
+              // 안전한 동기식 처리를 위해 for...of 루프 사용
+              for (const d of childSnap.docs) {
+                if (OLD_YELLOWS.includes(d.data().color)) {
+                  await updateDoc(doc(db, "users", uid, "children", d.id), { color: "#3B82F6" });
+                }
+              }
+              localStorage.setItem("yellowColorsMigrated", "true");
+            } catch (migrateError) {
+              console.error("컬러 마이그레이션 실패:", migrateError);
+            }
+          })();
         }
       } else {
         setDataUid(null);
         setUser(null);
         setOnboardingDone(false);
+        setAuthLoading(false);
       }
-      setAuthLoading(false);
     });
-    return unsub;
+    return () => {
+      clearTimeout(failSafe);
+      unsub();
+    };
   }, []);
 
   const handleOnboardingDone = async () => {
