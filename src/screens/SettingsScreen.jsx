@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { reminderSupported, reminderEnabled, enableWeeklyReminder, disableWeeklyReminder, markReminderAsked } from "../lib/notifications";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { collection, getDocs, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import {
   deleteUser, reauthenticateWithCredential, reauthenticateWithPopup,
-  GoogleAuthProvider, EmailAuthProvider, linkWithPopup, linkWithCredential,
+  GoogleAuthProvider, EmailAuthProvider, OAuthProvider, linkWithPopup, linkWithCredential, revokeAccessToken,
 } from "firebase/auth";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
@@ -50,12 +50,32 @@ async function deleteUserData(uid) {
 
 // Firebase only lets a user delete their account if they signed in recently.
 // Re-verify identity up front so we never end up with data deleted but account alive.
+async function appleCredential() {
+  const res = await FirebaseAuthentication.signInWithApple({ skipNativeAuth: true });
+  const idToken = res.credential?.idToken;
+  if (!idToken) throw Object.assign(new Error("cancelled"), { code: "cancelled" });
+  return {
+    credential: new OAuthProvider("apple.com").credential({ idToken, rawNonce: res.credential?.nonce }),
+    authorizationCode: res.credential?.authorizationCode || null,
+  };
+}
+
+// Returns { appleAuthCode } when the account signs in with Apple: Apple requires the
+// app to revoke the Sign in with Apple token when the account is deleted.
 async function reauthenticate(user, t) {
+  const providerId = user.providerData[0]?.providerId;
+
+  if (providerId === "apple.com") {
+    // Always a fresh Apple sign-in: we need a new authorization code to revoke the token.
+    const { credential, authorizationCode } = await appleCredential();
+    await reauthenticateWithCredential(user, credential);
+    return { appleAuthCode: authorizationCode };
+  }
+
   const RECENT_MS = 4 * 60 * 1000;
   const last = Date.parse(user.metadata?.lastSignInTime || 0);
-  if (Date.now() - last < RECENT_MS) return;
+  if (Date.now() - last < RECENT_MS) return {};
 
-  const providerId = user.providerData[0]?.providerId;
   if (providerId === "google.com") {
     if (Capacitor.isNativePlatform()) {
       const res = await FirebaseAuthentication.signInWithGoogle();
@@ -70,10 +90,17 @@ async function reauthenticate(user, t) {
     if (!pw) throw Object.assign(new Error("cancelled"), { code: "cancelled" });
     await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, pw));
   }
+  return {};
 }
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#family") return;
+    const id = setTimeout(() => document.getElementById("family")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+    return () => clearTimeout(id);
+  }, [hash]);
   const { t, titleFont } = useLanguage();
   const [deleting, setDeleting] = useState(false);
   const [done, setDone] = useState(false);
@@ -87,7 +114,10 @@ export default function SettingsScreen() {
     setAccountError("");
     setDeletingAccount(true);
     try {
-      await reauthenticate(user, t);
+      const { appleAuthCode } = await reauthenticate(user, t);
+      if (appleAuthCode) {
+        try { await revokeAccessToken(auth, appleAuthCode); } catch (err) { console.warn("Apple token revoke failed", err); }
+      }
       await deleteUserData(user.uid);
       await deleteDoc(doc(db, "users", user.uid));
       await deleteUser(user);
@@ -176,7 +206,7 @@ export default function SettingsScreen() {
 
         {/* Co-parenting: share one family record with your partner */}
         {auth.currentUser?.isAnonymous && <LinkAccountCard />}
-        <FamilyCard />
+        <div id="family"><FamilyCard /></div>
 
         {/* About */}
         <div style={card}>
@@ -282,6 +312,23 @@ function LinkAccountCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const linkApple = async () => {
+    setBusy(true); setError("");
+    try {
+      const { credential } = await appleCredential();
+      await linkWithCredential(auth.currentUser, credential);
+      const u = auth.currentUser;
+      await updateDoc(doc(db, "users", u.uid), { email: u.email || null }).catch(() => {});
+      window.location.reload();
+    } catch (e) {
+      const code = e?.code || "";
+      const cancelled = code === "cancelled" || (e?.message || "").toLowerCase().includes("cancel");
+      setError(cancelled ? "" : code.includes("credential-already-in-use") || code.includes("email-already-in-use")
+        ? t.linkAccount.conflict : t.linkAccount.failed);
+      setBusy(false);
+    }
+  };
+
   const link = async () => {
     setBusy(true); setError("");
     try {
@@ -321,6 +368,12 @@ function LinkAccountCard() {
         color: "#fff", fontWeight: 700, fontSize: 15.5, fontFamily: "inherit",
         boxShadow: "0 8px 22px rgba(232,100,143,0.3)", opacity: busy ? 0.6 : 1,
       }}>{t.linkAccount.google}</button>
+      {Capacitor.getPlatform() === "ios" && (
+        <button onClick={linkApple} disabled={busy} style={{
+          width: "100%", padding: "13px 16px", borderRadius: 999, border: "none", cursor: "pointer", marginTop: 10,
+          background: "#000", color: "#fff", fontWeight: 700, fontSize: 15.5, fontFamily: "inherit", opacity: busy ? 0.6 : 1,
+        }}>{t.linkAccount.apple}</button>
+      )}
       {error && <div style={{ fontSize: 14, color: "#a53a5f", marginTop: 10, lineHeight: 1.55 }}>{error}</div>}
     </div>
   );

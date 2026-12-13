@@ -37,20 +37,29 @@ export default function HomeScreen() {
   const h = t.home;
   const { loading, children, totalLogs, fairness } = useFamilyData();
 
-  // 공동육아 초대 배너: 아직 아무와도 공유하지 않는 소유자에게만, 닫으면 끝.
-  const [inviteBanner, setInviteBanner] = useState(false);
+  // 공동육아: 홈 맨 위에 크게 노출. 아직 아무와도 공유하지 않는 소유자에게는 초대 카드,
+  // 이미 공유 중이면 "○○님과 함께 쓰는 중" 표시. 카드를 닫으면 3일 뒤 다시 보여줌.
+  const SNOOZE_KEY = "familyInviteSnoozeUntil";
+  const [fam, setFam] = useState(null);
+  const [snoozed, setSnoozed] = useState(() => {
+    try { return Number(localStorage.getItem(SNOOZE_KEY) || 0) > Date.now(); } catch { return false; }
+  });
   useEffect(() => {
     let on = true;
-    try { if (localStorage.getItem("familyInviteDismissed")) return; } catch {}
-    fetchFamily()
-      .then((f) => { if (on) setInviteBanner(f.role === "owner" && !(f.members || []).length); })
-      .catch(() => {});
+    fetchFamily().then((f) => { if (on) setFam(f); }).catch(() => {});
     return () => { on = false; };
   }, []);
-  const dismissInvite = () => {
-    setInviteBanner(false);
-    try { localStorage.setItem("familyInviteDismissed", "1"); } catch {}
+  const snoozeInvite = () => {
+    setSnoozed(true);
+    try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + 3 * 24 * 3600 * 1000)); } catch {}
   };
+  const alone = fam?.role === "owner" && !(fam.members || []).length;
+  const inviteBanner = alone && !snoozed;
+  const sharedWith = fam?.role === "member"
+    ? fam.owner?.name
+    : fam?.role === "owner" && (fam.members || []).length
+      ? fam.members.map((m) => m.name).filter(Boolean).join(", ")
+      : "";
   const [askVisible, setAskVisible] = useState(false);
   const [askMsg, setAskMsg] = useState("");
 
@@ -156,6 +165,42 @@ export default function HomeScreen() {
         </div>
       </div>
 
+      {/* co-parenting: top of the home screen so it is the first thing seen */}
+      {inviteBanner && (
+        <div style={{
+          ...card, marginTop: 10, marginBottom: 6, padding: "20px 20px 18px", position: "relative",
+          background: "linear-gradient(160deg, #fff1f6 0%, var(--rose-soft) 100%)",
+          border: "1px solid rgba(232,100,143,0.35)", boxShadow: "0 10px 30px rgba(232,100,143,0.16)",
+        }}>
+          <button onClick={snoozeInvite} aria-label={t.family.homeInviteLater} style={{
+            position: "absolute", top: 8, right: 10, background: "none", border: "none",
+            cursor: "pointer", color: "#c24a73", fontSize: 13, padding: 6, fontFamily: "inherit",
+          }}>{t.family.homeInviteLater} ×</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <CuteIcon name="misc-coparent" size={60} />
+            <div style={{ flex: 1, minWidth: 0, paddingTop: 10 }}>
+              <div style={{ fontFamily: titleFont, fontWeight: 700, fontSize: 21, lineHeight: 1.25, marginBottom: 4 }}>{t.family.homeInviteTitle}</div>
+              <div style={{ fontSize: 14.5, color: "var(--ink-2)", lineHeight: 1.55 }}>{t.family.homeInviteBody}</div>
+            </div>
+          </div>
+          <button onClick={() => navigate("/settings#family")} style={{
+            marginTop: 14, width: "100%", padding: "14px 16px", borderRadius: 999, border: "none",
+            background: "linear-gradient(135deg, #ee7aa0 0%, #e8648f 55%, #d9567f 100%)",
+            color: "#fff", fontWeight: 700, fontSize: 16, cursor: "pointer", fontFamily: "inherit",
+            boxShadow: "0 8px 22px rgba(232,100,143,0.32)",
+          }}>{t.family.invite}</button>
+        </div>
+      )}
+      {sharedWith && (
+        <button onClick={() => navigate("/settings#family")} style={{
+          display: "flex", alignItems: "center", gap: 8, margin: "8px auto 2px", padding: "7px 14px",
+          borderRadius: 999, border: "1px solid rgba(232,100,143,0.3)", background: "var(--rose-soft)",
+          color: "#b53e69", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+        }}>
+          <CuteIcon name="misc-coparent" size={22} />{t.family.homeShared(sharedWith)}
+        </button>
+      )}
+
       {/* radar */}
       <div style={{ position: "relative", margin: "6px 0 0" }}>
         <WatercolorRadar axes={axes} series={series} size={340} faded={sample} />
@@ -189,29 +234,6 @@ export default function HomeScreen() {
 
       {insight.suggestion && (
         <div style={card}><p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: "var(--ink)" }}>{insight.suggestion}</p></div>
-      )}
-
-      {/* co-parenting invite — the feature lives in Settings, this is its front door */}
-      {inviteBanner && !sample && (
-        <div style={{ ...card, background: "var(--rose-soft)", border: "1px solid rgba(232,100,143,0.3)", position: "relative" }}>
-          <button onClick={dismissInvite} aria-label="close" style={{
-            position: "absolute", top: 10, right: 12, background: "none", border: "none",
-            cursor: "pointer", color: "#c24a73", fontSize: 18, lineHeight: 1, padding: 4,
-          }}>×</button>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <CuteIcon name="misc-coparent" size={46} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 2 }}>{t.family.title}</div>
-              <div style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.5 }}>{t.family.homeBanner}</div>
-            </div>
-          </div>
-          <button onClick={() => navigate("/settings")} style={{
-            marginTop: 12, width: "100%", padding: "12px 16px", borderRadius: 999, border: "none",
-            background: "linear-gradient(135deg, #ee7aa0 0%, #e8648f 55%, #d9567f 100%)",
-            color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer", fontFamily: "inherit",
-            boxShadow: "0 8px 22px rgba(232,100,143,0.3)",
-          }}>{t.family.invite}</button>
-        </div>
       )}
 
       {/* weekly reminder opt-in (only after the first record, native app only) */}
