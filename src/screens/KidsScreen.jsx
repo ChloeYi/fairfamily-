@@ -44,7 +44,7 @@ const css = `
   }
 
   .kid-card {
-    display: flex; align-items: center; gap: 16px;
+    display: block;
     background: rgba(255,255,255,0.72);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
@@ -54,6 +54,22 @@ const css = `
     animation: popIn 0.4s ease both;
     box-shadow: 0 8px 28px rgba(140,134,230,0.1), inset 0 1px 0 rgba(255,255,255,1);
     position: relative; z-index: 1;
+  }
+  .kid-card-top {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .kid-card-actions {
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0; margin-left: auto;
+  }
+  .kid-card-meta {
+    margin-top: 12px; font-size: 15px; color: #6f6786; line-height: 1.5;
+  }
+  .kid-card-row {
+    display: flex; gap: 8px; align-items: center; margin-top: 12px;
+  }
+  .kid-card-row input {
+    flex: 1 1 auto; min-width: 0;
   }
   .kid-card:hover {
     background: rgba(255,255,255,0.9);
@@ -270,15 +286,16 @@ export default function KidsScreen() {
             <div key={c.id} className="kid-card"
               style={{ animationDelay: `${i * 0.07}s`, borderColor: `${c.color}30` }}
               onClick={() => navigate(`/child/${c.id}`)}>
+              <div className="kid-card-top">
               <div style={{ flexShrink: 0 }}><KidAvatar emoji={c.emoji} name={c.name} size={62} color={c.color} /></div>
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 {nameDraft[c.id] !== undefined ? (
                   <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 6, alignItems: "center" }}>
                     <input autoFocus value={nameDraft[c.id]} maxLength={20}
                       onChange={e => setNameDraft(d => ({ ...d, [c.id]: e.target.value }))}
                       onKeyDown={e => { if (e.key === "Enter") saveName(c.id); }}
                       style={{
-                        width: 0, flex: "1 1 auto", minWidth: 0, maxWidth: 140, padding: "6px 10px", borderRadius: 10,
+                        width: 0, flex: "1 1 auto", minWidth: 0, padding: "8px 12px", borderRadius: 10,
                         fontSize: 17, fontWeight: 600, border: `1.5px solid ${c.color}88`, color: "#2b2540",
                       }} />
                     <button onClick={() => saveName(c.id)} style={{
@@ -295,46 +312,51 @@ export default function KidsScreen() {
                     }}><PencilSimple size={16} weight="bold" /></button>
                   </div>
                 )}
-                {!c.birthYear && (
-                  <div onClick={e => e.stopPropagation()} style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}>
-                    <input value={yearDraft[c.id] || ""} type="number" inputMode="numeric"
-                      onChange={e => setYearDraft(d => ({ ...d, [c.id]: e.target.value }))}
-                      placeholder={t.kids.birthYearShort}
-                      style={{
-                        width: 0, flex: "1 1 auto", minWidth: 0, maxWidth: 130, padding: "7px 10px", borderRadius: 10, fontSize: 14,
-                        border: `1.5px dashed ${c.color}66`, background: "rgba(255,255,255,0.8)", color: "#2b2540",
-                      }} />
-                    <button onClick={() => saveBirthYear(c.id)} style={{
-                      padding: "7px 12px", borderRadius: 10, border: "none", fontSize: 13, fontWeight: 700,
-                      background: c.color, color: "#fff", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
-                    }}>{t.kids.addBirthYear}</button>
-                  </div>
-                )}
-                <div style={{ fontSize: 15, color: "#6f6786", marginTop: 4 }}>
-                  {c.birthYear ? t.childRoom.ageAt(Math.max(0, new Date().getFullYear() - Number(c.birthYear))) : t.kids.noBirthYear}
-                  {giftCount > 0 && ` · ${t.kids.gifts(giftCount)}`}
-                  {expCount > 0 && ` · ${t.kids.experiences(expCount)}`}
+              </div>
+              {nameDraft[c.id] === undefined && (
+                <div className="kid-card-actions">
+                  <button onClick={e => { e.stopPropagation(); deleteChild(c.id, c.name); }} style={{
+                    width: 36, height: 36, borderRadius: 12,
+                    background: "rgba(232,100,143,0.08)", border: "1px solid rgba(232,100,143,0.2)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: "#E8648F", fontSize: 16, cursor: "pointer",
+                  }}><Trash size={16} weight="bold" /></button>
+                  <div style={{
+                    width: 36, height: 36, borderRadius: 12,
+                    background: `${c.color}12`, border: `1px solid ${c.color}28`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: c.color, fontSize: 18,
+                  }}><CaretRight size={18} weight="bold" /></div>
                 </div>
+              )}
+              </div>
+
+              <div className="kid-card-meta">
+                {c.birthYear ? t.childRoom.ageAt(Math.max(0, new Date().getFullYear() - Number(c.birthYear))) : t.kids.noBirthYear}
+                {giftCount > 0 && ` · ${t.kids.gifts(giftCount)}`}
+                {expCount > 0 && ` · ${t.kids.experiences(expCount)}`}
                 {total > 0 && (
                   <div style={{ fontSize: 14, color: "#D9567F", marginTop: 4, fontWeight: 600 }}>
                     {t.kids.spent(total)}
                   </div>
                 )}
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <button onClick={e => { e.stopPropagation(); deleteChild(c.id, c.name); }} style={{
-                  width: 36, height: 36, borderRadius: 12,
-                  background: "rgba(232,100,143,0.08)", border: "1px solid rgba(232,100,143,0.2)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: "#E8648F", fontSize: 16, cursor: "pointer",
-                }}><Trash size={16} weight="bold" /></button>
-                <div style={{
-                  width: 36, height: 36, borderRadius: 12,
-                  background: `${c.color}12`, border: `1px solid ${c.color}28`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: c.color, fontSize: 18,
-                }}><CaretRight size={18} weight="bold" /></div>
-              </div>
+
+              {!c.birthYear && (
+                <div className="kid-card-row" onClick={e => e.stopPropagation()}>
+                  <input value={yearDraft[c.id] || ""} type="number" inputMode="numeric"
+                    onChange={e => setYearDraft(d => ({ ...d, [c.id]: e.target.value }))}
+                    placeholder={t.kids.birthYearShort}
+                    style={{
+                      padding: "10px 12px", borderRadius: 12, fontSize: 15,
+                      border: `1.5px dashed ${c.color}66`, background: "rgba(255,255,255,0.8)", color: "#2b2540",
+                    }} />
+                  <button onClick={() => saveBirthYear(c.id)} style={{
+                    padding: "10px 16px", borderRadius: 12, border: "none", fontSize: 14, fontWeight: 700,
+                    background: c.color, color: "#fff", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
+                  }}>{t.kids.addBirthYear}</button>
+                </div>
+              )}
             </div>
           );
         })}

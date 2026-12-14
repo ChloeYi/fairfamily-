@@ -278,9 +278,15 @@ export default function PhotoLogScreen() {
   };
 
   // Native app: tap shows a "Camera / Gallery" chooser via the Capacitor Camera plugin.
+  // Opens the hidden <input type="file">. Works in the browser and inside the
+  // iOS/Android webview, so it doubles as the fallback when the native plugin fails.
+  const openFilePicker = () => {
+    if (fileRef.current) fileRef.current.click();
+  };
+
   const takeOrUploadPhoto = async () => {
     if (!Capacitor.isNativePlatform()) {
-      fileRef.current.click();
+      openFilePicker();
       return;
     }
     try {
@@ -296,7 +302,14 @@ export default function PhotoLogScreen() {
       const mediaType = `image/${shot.format || "jpeg"}`;
       scanImage(shot.base64String, mediaType, `data:${mediaType};base64,${shot.base64String}`);
     } catch (e) {
-      // User canceled the prompt — do nothing.
+      const msg = String(e?.message || e || "");
+      // A real cancel is the only case where doing nothing is right.
+      if (/cancel/i.test(msg)) return;
+      // Anything else (plugin missing, permission denied, simulator without a
+      // camera) used to look like a dead button. Fall back to the file picker,
+      // which the webview handles natively.
+      console.error("Camera plugin failed, falling back to file picker:", e);
+      openFilePicker();
     }
   };
 
