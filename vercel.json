@@ -17,6 +17,14 @@
       }
     },
     {
+      "src": "/ios/?",
+      "status": 302,
+      "headers": {
+        "Location": "https://apps.apple.com/app/id6846713467",
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "src": "/__/auth/(.*)",
       "dest": "https://fairfamily-36d9b.firebaseapp.com/__/auth/$1"
     },
